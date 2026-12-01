@@ -36,7 +36,7 @@ Format demandé par le cahier des charges, pré-rempli avec les valeurs connues 
 #table(
   columns: (auto, 1fr),
   table.header([Champ], [Valeur]),
-  [Nom du serveur], [ST1-SVP-P-PR-01],
+  [Nom du serveur], [ROM-DC01],
   [Nom du domaine], [Italie.lan],
   [Nom de la forêt], [Italie.lan (Forêt 3)],
   [Site AD de ce DC], [Rome],
