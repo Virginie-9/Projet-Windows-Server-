@@ -215,3 +215,10 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
   (ex. `20261202-1030_US02_dcdiag.png`).
 + Un échec s'écrit aussi : symptôme, cause, solution dans la section 5.
 + Aucun mot de passe, aucune clé dans le journal.
+
+= RAID
+01/12/2026: Mise en place de RAID sur le serveur
+7 disques au total
+-> RAID 1 avec deux disques sur lesquels seront installé l'OS
+-> RAID 5 sur quatres disques sur lesquels seront situés les données
+-> Le dernier disque sert de Global Hot Spare au cas où un disque tombe.
