@@ -9,9 +9,9 @@
     orientation: "Orientation Télécommunications et Réseaux",
     year: "2026 - 2027",
     authors: (
-      ("Mairesse Virginie", "virginie.mairesse@std.heh.be"),
-      ("Dubois Théo", "theo.dubois@std.heh.be"),
       ("Dubie Anne-Gaëlle", "anne-gaelle.dubie@std.heh.be"),
+      ("Dubois Théo", "theo.dubois@std.heh.be"),
+      ("Mairesse Virginie", "virginie.mairesse@std.heh.be"),
     ),
   ),
 )
