@@ -3,7 +3,7 @@
 #show: heh-document.with(
   campus-config-fn: campus.dst-config,
   document-config-fn: config.default-document-config.with(
-    title: "Journal de bord – ST1-SVP-P-PR-01",
+    title: "Carnet de bord – ST1-SVP-P-PR-01",
     description: "Projet Windows Server — Serveur unique du Site 1 (Rome), forêt Italie.lan",
     formation: "Bachelier en Informatique",
     orientation: "Orientation Télécommunications et Réseaux",
