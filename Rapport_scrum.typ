@@ -63,9 +63,7 @@ User stories sélectionnées :
 Total du sprint (Site 1) : 24 points.
 
 Questions posées au Product Owner :
-- Les alertes de quota par e-mail demandent un serveur SMTP : faut-il en installer un ou peut-on le simuler ?
-- Les téléphones IP sont-ils physiques ou simulés ? « Chaque client aura son propre numéro » se configure-t-il dans le projet ?
-- Le contrôleur de domaine en lecture seule (RODC) doit-il être celui de Milan ou un troisième serveur ?
+/
 
 Répartition des tâches :
 - Mairesse Virginie :
