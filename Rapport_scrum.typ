@@ -63,7 +63,7 @@ User stories sélectionnées :
 Total du sprint (Site 1) : 24 points.
 
 Questions posées au Product Owner :
-/
+\/
 
 Répartition des tâches :
 - Mairesse Virginie :
