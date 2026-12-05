@@ -222,10 +222,10 @@ Répartition des tâches :
 *Dubois Théo :*
 - Tâches réalisées :
   - Scripts de retrait du port-security pour les 4 switches.
-  - Sauvegardes de ROM-DC01 avec Windows Server Backup : destination, état du système, données de `D:\Partage`, test de restauration (\#90, \#96, \#98, \#102, \#106).
+  - Début des sauvegardes de ROM-DC01 avec Windows Server Backup (\#90, \#96, \#98, \#102, \#106) : non terminées, \#90 repassé en Backlog le 04/12.
+  - GPO de sécurité supplémentaires : NLA pour RDP, verrouillage de compte, audit des connexions, justification (\#79, \#81, \#83, \#87, \#88), validées le 04/12.
 - Tâches à faire :
-  - Documenter la destination, la fréquence et le test de restauration dans le cahier de bord.
-  - GPO de sécurité supplémentaires (\#79).
+  - Terminer les sauvegardes (destination, état du système, données de `D:\Partage`, test de restauration) et les documenter dans le cahier de bord.
 - Problèmes rencontrés :
   - [À compléter]
 
@@ -251,10 +251,9 @@ Répartition des tâches :
 
 *Silva Da Costa Filipe :*
 - Tâches réalisées :
-  - [À compléter]
+  - Sauvegardes du serveur de Milan : tâche de sauvegarde de l'état du système vers le NAS du local 2/16, copie vers le NAS 2/13 et test de restauration (\#134 à \#136), passées en review à 13:35.
 - Tâches à faire :
-  - Sauvegardes du serveur de Milan : état du système vers le NAS, copie et test de restauration (\#134 à \#136).
-  - RODC pour le site de Milan (\#137).
+  - RODC pour le site de Milan (\#137), commencé à 13:43.
 - Problèmes rencontrés :
   - [À compléter]
 
@@ -275,11 +274,17 @@ Travail du sprint 2 déjà terminé pendant le sprint 1, présenté en avance :
 - US10 : quotas et alertes (\#55).
 - US16 : autorité de certification d'entreprise (\#80).
 
-User stories validées par le Product Owner :
-- [À compléter après la validation du 04/12.]
+User stories validées par le Product Owner (04/12, issues passées en Done) :
+- US02 : contrôleur de domaine racine opérationnel (\#10).
+- US03 : OU et groupes selon l'organigramme (\#18).
+- US04 : employés créés par script (\#25).
+- Préparation infra (\#2).
+- En avance sur le sprint 2 : US05 délégation (\#31), US06 PSO Direction (\#42), US08 intégration des postes (\#46), US09 dossiers partagés (\#48), US10 quotas et alertes (\#55), US16 autorité de certification (\#80).
+- Agence 1 : préparation du serveur Dell R420 (\#114), installation de Windows Server 2019 (\#117), configuration réseau (\#121), bureau à distance sécurisé (\#125), contrôleur de domaine secondaire (\#126), DHCP et postes de Milan (\#130).
 
 User stories non validées par le Product Owner :
-- [À compléter après la validation du 04/12.]
+- US07 : configuration IP automatique (\#32) — DHCP validé, mais le téléphone IP n'affichait pas la bonne date et heure. Corrigé le jour même par les options DHCP 042 et 002 (\#143), à représenter.
+- US01 : architecture validée avec l'Agence 1 (\#6, \#8) ; la tenue de la documentation (\#7) continue pendant tout le projet, l'issue \#1 reste ouverte.
 
 GPO et mesures de sécurité présentées au client :
 - PSO de 15 caractères pour les employés et de 20 caractères pour la Direction : la Default Domain Policy est limitée à 14 caractères.
@@ -295,9 +300,8 @@ GPO et mesures de sécurité présentées au client :
 - US02 : 8 points.
 - US03 : 5 points.
 - US04 : 8 points.
-- [À confirmer après la validation du 04/12.]
 
-Vélocité totale du sprint : [24] points sur 24 planifiés, plus [25] points du sprint 2 terminés en avance (US05 3, US06 2, US07 5, US08 2, US09 5, US10 3, US16 5) — à confirmer après la validation.
+Vélocité totale du sprint : 24 points sur 24 planifiés (dont US01, 3 points, pour l'architecture et la fiche signalétique ; la documentation continue), plus 20 points du sprint 2 validés en avance (US05 3, US06 2, US08 2, US09 5, US10 3, US16 5). US07 (5 points) passe au sprint 2 pour le réglage de l'heure du téléphone.
 
 == Sprint retrospective
 Points positifs :
@@ -319,7 +323,8 @@ Durée : 04/12/2026 - 07/12/2026 (sprint review le lundi 07/12).
 Objectif du sprint : livrer les services aux employés (adressage, partages, GPO, sauvegardes) et la sécurité demandée (PKI, scripts signés, HTTPS, DNSSEC). Les user stories non terminées au sprint 1 sont reprises en priorité.
 
 User stories sélectionnées :
-- [User stories reportées du sprint 1, le cas échéant.]
+- Reportée du sprint 1 : US07, date et heure du téléphone IP (\#143).
+- US05, US06, US08, US09, US10 et US16 : déjà terminées et validées pendant le sprint 1 (voir ci-dessus).
 - US05 : En tant que délégué de département, je veux réinitialiser les mots de passe et gérer les groupes de mon département, afin de ne pas dépendre du service informatique. (3 points)
 - US06 : En tant que membre de la Direction, je veux une politique de mot de passe plus stricte, afin de protéger les comptes les plus sensibles. (2 points)
 - US07 : En tant qu'employé, je veux que mon PC et mon téléphone IP reçoivent leur configuration automatiquement, afin de travailler dès que je suis branché. (5 points)
@@ -335,7 +340,7 @@ User stories sélectionnées :
 - US17 : En tant que responsable sécurité, je veux que seuls les scripts signés s'exécutent, afin d'empêcher l'exécution de scripts modifiés ou inconnus. (5 points)
 - US18 : En tant que client, je veux que le site de la société soit accessible depuis Internet en HTTPS, afin que nos visiteurs le consultent de façon sécurisée. (8 points)
 - US19 : En tant qu'administrateur, je veux signer la zone DNS, afin de protéger les clients contre les fausses réponses DNS. (5 points)
-- Agence 1 : [user stories de l'Agence 1.]
+- Agence 1 : planification des sauvegardes de SVP-03 (\#134), RODC pour le site de Milan (\#137), cahier de bord de SVP-03 (\#120), DNSSEC avec le Site 1 (\#108).
 
 Total du sprint (Site 1) : 62 points, hors reports.
 
@@ -344,43 +349,76 @@ Questions posées au Product Owner :
 
 Répartition des tâches :
 - Mairesse Virginie :
-  - [Tâche] (US[xx]).
+  - Date et heure du téléphone IP (\#143, US07).
+  - Filtrage des types de fichiers (\#70, US11).
+  - Déploiement automatique d'Office (\#71, US13).
+  - Documentation : cahier de bord, journal de l'équipe, rapport Scrum (\#7).
 - Dubois Théo :
-  - [Tâche] (US[xx]).
+  - GPO de sécurité supplémentaires (\#79, US14).
+  - Sauvegarde des serveurs (\#90, US15).
 - Dubie Anne-Gaëlle :
-  - [Tâche] (US[xx]).
+  - Environnement de travail des employés : GPO par OU, groupes restreints, tests (\#58, \#62, \#66, \#68, US12).
+  - Console MMC restreinte à l'OU pour le délégué (\#36, US05).
 - Quenon Coralie :
-  - [Tâche] (US[xx]).
+  - Scripts PowerShell signés et GPO AllSigned (\#89, US17).
+  - DNSSEC sur italie.lan (\#108, US19).
 - Silva Da Costa Filipe :
-  - [Tâche] (US[xx]).
+  - Site web de la société en HTTPS (\#97, US18).
+  - Agence 1 : sauvegardes de SVP-03 (\#134) et RODC (\#137).
 
 == Daily Scrum
 
 === 04/12/2026
 *Mairesse Virginie :*
 - Tâches réalisées :
+  - Démonstration au Product Owner : DHCP, PSO, quotas et alertes validés.
+  - Filtrage des fichiers : script `Config_Filtrage_FSRM.ps1` signé, liste blanche Office et images, filtre actif sur `D:\Partage`, tests (\#70, \#73, \#76, \#78).
+  - Date et heure du téléphone IP : options DHCP 042 (NTP) et 002 sur le VLAN 60 (\#143).
+  - Déploiement d'Office : partage `Deploiement$`, `GPO_Ordinateurs_Office`, Office LTSC 2024 par l'Office Deployment Tool et un script de démarrage, test réussi sur un client (\#71 à \#77).
+  - Dépannage de l'erreur RSAT d'un client (HTTP ajouté à la règle FortiGate 7).
 - Tâches à faire :
+  - Présenter \#70, \#143 et \#71 au Product Owner.
+  - Remettre à 60 min le délai entre deux alertes FSRM.
 - Problèmes rencontrés :
+  - Office n'existe plus en MSI : déploiement par l'Office Deployment Tool.
+  - Le serveur ne recevait rien en téléchargeant Office : téléchargement fait depuis un PC du VLAN 70, puis copie par le partage.
+  - Premier client avec un disque trop petit (code 17004) : nouveau client avec un disque de 30 Go.
 
 *Dubois Théo :*
 - Tâches réalisées :
+  - GPO de sécurité supplémentaires et justification des RAID validées par le Product Owner (\#79, \#141).
+  - Reprise de la sauvegarde des serveurs (\#90).
 - Tâches à faire :
+  - Sauvegardes : destination, état du système, données, test de restauration (\#96, \#98, \#102, \#106).
 - Problèmes rencontrés :
+  - [À compléter]
 
 *Dubie Anne-Gaëlle :*
 - Tâches réalisées :
+  - Tests `gpupdate` et `gpresult` sur un client (\#68).
+  - Environnement des employés, dossiers partagés, délégation et horaires de connexion validés par le Product Owner (\#58, \#48, \#38, \#142).
 - Tâches à faire :
+  - GPO par OU (\#62), groupes restreints (\#66), console MMC restreinte (\#36).
 - Problèmes rencontrés :
+  - [À compléter]
 
 *Quenon Coralie :*
 - Tâches réalisées :
+  - Autorité de certification, scripts signés et GPO AllSigned validés par le Product Owner (\#80, \#89, \#93, \#95).
+  - Début de DNSSEC : signature de la zone italie.lan (\#108, \#110).
 - Tâches à faire :
+  - Ancres de confiance et réplication vers Milan, tests côté client, procédure de retrait (\#111 à \#113).
 - Problèmes rencontrés :
+  - [À compléter]
 
 *Silva Da Costa Filipe :*
 - Tâches réalisées :
+  - Site web de la société en HTTPS : VM IIS en DMZ, certificat Web Server, redirection HTTP vers HTTPS, enregistrement `www`, IP virtuelle et règle avec IPS sur le FortiGate, durcissement, test depuis l'extérieur ; validé par le Product Owner (\#97, \#99 à \#107).
+  - Serveur de Milan validé par le Product Owner (\#121, \#125, \#126, \#130).
 - Tâches à faire :
+  - Faire valider les sauvegardes de SVP-03 (\#134) ; RODC (\#137).
 - Problèmes rencontrés :
+  - [À compléter]
 
 === 07/12/2026
 *Mairesse Virginie :*
@@ -409,22 +447,44 @@ Répartition des tâches :
 - Problèmes rencontrés :
 
 == Sprint review
+État au 04/12/2026, à compléter après la sprint review du 07/12.
+
 Fonctionnalités terminées (DoD respectée) :
-- [User Story xx : titre.]
+- US07 : date et heure du téléphone IP (\#143).
+- US11 : filtrage des types de fichiers (\#70).
+- US12 : environnement de travail des employés par GPO (\#58).
+- US13 : déploiement automatique d'Office (\#71).
+- US14 : GPO de sécurité supplémentaires (\#79).
+- US17 : scripts PowerShell signés (\#89).
+- US18 : site web de la société en HTTPS (\#97).
 
 User stories validées par le Product Owner :
-- [User Story xx : titre.]
+- US12 (\#58), US14 (\#79), US17 (\#89), US18 (\#97), validées le 04/12.
+- [Compléter le 07/12 : US07, US11, US13.]
 
 User stories non validées par le Product Owner :
-- [User Story xx : titre (raison).]
+- US15 : sauvegardes (\#90), pas encore réalisées.
+- US19 : DNSSEC (\#108), en cours.
+- [Compléter le 07/12.]
 
 GPO et mesures de sécurité présentées au client :
-- [GPO ou mesure : justification.]
+- Filtrage des fichiers en liste blanche (Office et images seulement), fichiers Office avec macros refusés : pas d'exécutables ni de macros sur le serveur de fichiers.
+- NLA obligatoire pour RDP, verrouillage de compte après plusieurs échecs, audit des connexions réussies et échouées.
+- Scripts PowerShell signés par l'AC d'entreprise et stratégie AllSigned : un script modifié ou inconnu ne s'exécute pas.
+- Site web en HTTPS : certificat interne, TLS 1.2 minimum, IPS sur la règle FortiGate, pas de RDP depuis le WAN.
+- Office installé par GPO depuis un partage caché en lecture seule pour les ordinateurs ; partie utilisateur de la GPO désactivée.
+- Heure synchronisée sur les téléphones IP par NTP (options DHCP 042 et 002).
 
 == Vélocité du sprint (User Stories terminées)
-- [User Story xx : x points.]
+- US07 : 5 points.
+- US11 : 2 points.
+- US12 : 8 points.
+- US13 : 3 points.
+- US14 : 3 points.
+- US17 : 5 points.
+- US18 : 8 points.
 
-Vélocité totale du sprint : [x] points sur 62 planifiés.
+Vélocité totale du sprint : [34] points sur 62 planifiés au 04/12 (dont 24 déjà validés : US12, US14, US17, US18), à confirmer après la sprint review du 07/12.
 
 == Sprint retrospective
 Points positifs :
