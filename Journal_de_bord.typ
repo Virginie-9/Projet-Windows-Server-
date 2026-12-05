@@ -12,8 +12,8 @@
       ("Dubie Anne-Gaëlle", "anne-gaelle.dubie@std.heh.be"),
       ("Dubois Théo", "theo.dubois@std.heh.be"),
       ("Mairesse Virginie", "virginie.mairesse@std.heh.be"),
-      ("Quenon Coralie", "[adresse e-mail]"),
-      ("Silva Da Costa Filipe", "[adresse e-mail]"),
+      ("Quenon Coralie", "coralie.quenon@std.heh.be"),
+      ("Silva Da Costa Filipe", "americofilipe.silvadacosta@std.heh.be"),
     ),
   ),
 )
@@ -144,7 +144,6 @@ rapport Scrum, qui suit les sprints.
 *Questions en attente pour le Product Owner*
 - Serveur SMTP pour les alertes de quota : à installer ou à simuler ?
 - Téléphones IP : physiques ou simulés ? Le numéro par client se configure-t-il ?
-- Le DC en lecture seule (RODC) : celui de Milan ou un troisième serveur ?
 
 == Mercredi 02/12/2026
 
@@ -218,7 +217,7 @@ rapport Scrum, qui suit les sprints.
    Windows Server Backup (destination, état du système, données de `D:\Partage`, test de
    restauration)],
   [\#90 (\#96, \#98, \#102, \#106)],
-  [Sauvegardes en cours de finalisation],
+  [Non terminées : \#90 remis en Backlog et repris par Théo le 04/12],
   [À compléter],
 
   [Dubie Anne-Gaëlle],
@@ -265,6 +264,74 @@ rapport Scrum, qui suit les sprints.
 - Validation des user stories par le Product Owner prévue le 04/12 ; toutes les tâches
   terminées sont en « In review » sur GitHub d'ici là.
 
+== Vendredi 04/12/2026 — validations du PO, début du sprint 2
+
+#journee(
+  [Mairesse Virginie],
+  [Validation par le PO du DHCP, des PSO et des quotas (11:23) ; filtrage des fichiers :
+   script `Config_Filtrage_FSRM.ps1` signé (liste blanche Office et images, filtre actif sur
+   `D:\Partage`) et tests ; date et heure du téléphone IP (options DHCP 042 et 002 sur le VLAN 60) ;
+   dépannage de l'erreur RSAT d'un client (HTTP ajouté à la règle FortiGate 7) ; déploiement
+   d'Office : partage caché `Deploiement$`, `GPO_Ordinateurs_Office`, Office LTSC 2024 par
+   l'Office Deployment Tool et un script de démarrage, test réussi sur un client à 17:19],
+  [\#32, \#42, \#55, \#70 (\#73, \#76, \#78), \#143, \#71 (\#72, \#74, \#75, \#77)],
+  [\#32, \#42, \#55 validés ; \#70, \#143 et \#71 terminés et testés (In review)],
+  [Téléchargement d'Office bloqué depuis le serveur (fait depuis un PC du VLAN 70) ; premier
+   client avec un disque trop petit (code 17004) ; faute de frappe sur le 2#super[e] serveur NTP],
+
+  [Dubois Théo],
+  [Validation par le PO des GPO de sécurité (NLA pour RDP sur l'OU Serveurs, verrouillage de
+   compte, audit des connexions, justification) et de la justification des RAID ; reprise de la
+   sauvegarde des serveurs (12:02)],
+  [\#79 (\#81, \#83, \#87, \#88), \#141, \#90],
+  [\#79 et \#141 validés ; \#90 à faire (Backlog)],
+  [À compléter],
+
+  [Dubie Anne-Gaëlle],
+  [Validation par le PO de l'environnement des employés (GPO menu Démarrer, fond d'écran,
+   redirection de Documents, panneau de configuration et invite de commande, tests
+   `gpupdate`/`gpresult` à 13:17), des dossiers partagés, de la délégation et des horaires de
+   connexion ; GPO par OU, groupes restreints et console MMC restreinte en cours],
+  [\#58 (\#59, \#60, \#64, \#65, \#68), \#48, \#31 (\#38), \#142, \#62, \#66, \#36],
+  [Validés ; \#62, \#66 et \#36 en cours],
+  [À compléter],
+
+  [Quenon Coralie],
+  [Validation par le PO de l'autorité de certification et des scripts signés (certificat de
+   signature de code, script RH signé, GPO AllSigned) et de l'installation du serveur de Milan ;
+   début de DNSSEC sur la zone italie.lan (11:27)],
+  [\#80, \#89 (\#91, \#92, \#93, \#95), \#117, \#108 (\#110)],
+  [\#80, \#89, \#117 validés ; \#108 en cours],
+  [À compléter],
+
+  [Silva Da Costa Filipe],
+  [Validation par le PO du serveur de Milan (réseau, bureau à distance, DC secondaire,
+   réplication, DHCP, poste joint) ; site web de la société en HTTPS (VM IIS en DMZ, certificat
+   Web Server, redirection HTTP vers HTTPS, enregistrement `www`, IP virtuelle et règle avec IPS
+   sur le FortiGate, durcissement, test depuis l'extérieur) validé vers 15:20 ; sauvegardes de
+   SVP-03 en review, RODC en cours],
+  [\#121, \#125, \#126, \#130, \#97 (\#99 à \#107), \#134, \#137],
+  [\#97 et Milan validés ; \#134 en review ; \#137 en cours],
+  [À compléter],
+)
+
+*Décisions du jour*
+- Filtrage des fichiers en liste blanche : tout est bloqué sauf les fichiers Office et les
+  images ; les fichiers Office avec macros (`.docm`, `.xlsm`, `.pptm`) sont refusés.
+- Heure des téléphones IP par les options DHCP 042 (NTP sur les deux DC) et 002.
+- Office : plus de paquet MSI depuis 2019, donc Office LTSC 2024 (licence en volume, français,
+  64 bits) installé par l'Office Deployment Tool depuis un script de démarrage de GPO ;
+  sources dans `D:\Deploiement`, hors du filtrage de `D:\Partage`, en lecture pour les
+  ordinateurs du domaine ; Office non activé (pas de KMS).
+- Les scripts PowerShell sont signés avec le certificat de signature de code (GPO AllSigned) et
+  re-signés après chaque modification.
+
+*Retour du Product Owner*
+- Validés : DHCP, PSO, quotas et alertes, GPO de sécurité, AC et scripts signés, GPO de
+  l'environnement des employés, dossiers partagés, délégation, serveur de Milan, site web HTTPS.
+- Reste pour la VoIP : régler la date et l'heure du téléphone (fait le jour même, \#143).
+- À montrer : filtrage des fichiers (\#70), heure du téléphone (\#143), déploiement d'Office (\#71).
+
 = Points ouverts
 
 #petit(table(
@@ -275,10 +342,14 @@ rapport Scrum, qui suit les sprints.
   [01/12/2026], [Placer NTDS et SYSVOL sur le RAID 1 (le cours déconseille le RAID 5 pour la base AD)], [Théo], [Ouvert],
   [01/12/2026], [Désigner les employés de Milan (groupe `GG_Utilisateurs_Milan`)], [Agence 1], [Ouvert],
   [01/12/2026], [Règles FortiGate miroirs côté Agence 1 pour la réplication AD], [Agence 1], [Ouvert],
-  [03/12/2026], [Faire confirmer par le Product Owner l'usage de smtp4dev pour les alertes de quota (\#9)], [Virginie], [Ouvert],
+  [03/12/2026], [Faire confirmer par le Product Owner l'usage de smtp4dev pour les alertes de quota (\#9)], [Virginie], [Résolu le 04/12 (quotas validés avec smtp4dev)],
   [03/12/2026], [Remettre à 60 min le délai entre deux alertes FSRM après la démonstration], [Virginie], [Ouvert],
   [03/12/2026], [Ajouter l'IP 172.16.70.53 à l'ACL d'administration des switches], [Théo], [Ouvert],
   [03/12/2026], [Recopier les résultats de `dcdiag` et `nslookup` dans le cahier de bord (\#17)], [Anne-Gaëlle], [Ouvert],
   [03/12/2026], [Corriger E: en D: dans les issues \#11 et \#50], [Théo, Anne-Gaëlle], [Ouvert],
+  [04/12/2026], [Trouver pourquoi ROM-DC01 (VLAN 80) ne télécharge pas les sources d'Office (règle 802, inspection, SD-WAN, Delivery Optimization)], [Virginie], [Ouvert],
+  [04/12/2026], [Sauvegarde des serveurs de Rome (\#90) : destination, état du système, données, test de restauration], [Théo], [Ouvert],
+  [04/12/2026], [Autoriser le VLAN 60 dans la règle 805 pour joindre le second serveur NTP (DC de Milan)], [Virginie], [Ouvert],
+  [04/12/2026], [Passer \#71, \#75 et \#77 en In review sur GitHub], [Virginie], [Ouvert],
   ..vides(4, n: 1),
 ))
