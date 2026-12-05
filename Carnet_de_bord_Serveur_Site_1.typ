@@ -80,18 +80,18 @@ Tout le Site 1 tient sur ce serveur physique : chaque rôle installé s'ajoute i
   [Firmware], [UEFI, Secure Boot et TPM activés (\#11, 01/12/2026)],
   [RAID], [7 disques : RAID 1 sur 2 disques (système), RAID 5 sur 4 disques (données), 1 disque de secours global (Global Hot Spare) — voir la section RAID],
   [C:], [Windows et rôles],
-  [D:], [NTDS, SYSVOL, journaux AD et données partagées (`D:\Partage`, FSRM, quotas, filtrage)],
+  [D:], [NTDS, SYSVOL, journaux AD, données partagées (`D:\Partage` : FSRM, quotas, filtrage) et sources de déploiement (`D:\Deploiement`, partage caché `Deploiement$`, hors du filtrage)],
 )
 
 #table(
   columns: (1fr, auto, auto, auto),
-  table.header([Rôle ou fonctionnalité], [Installé le], [Par], [User story]),
+  table.header([Rôle/feature], [Installé le], [Par], [User story]),
   [AD DS], [02/12/2026], [Théo, Filipe], [US02 (\#13)],
   [DNS], [02/12/2026], [Théo, Filipe], [US02 (\#15)],
   [DHCP], [03/12/2026], [Virginie], [US07 (\#32)],
   [File Server Resource Manager], [03/12/2026], [Virginie], [US10 (\#55, \#57)],
   [AD CS], [03/12/2026], [Coralie], [US16 (\#84)],
-  [Windows Server Backup], [03/12/2026], [Théo], [US15 (\#90)],
+  [Windows Server Backup], [Prévu], [Théo], [US15 (\#90, encore en Backlog au 04/12/2026)],
 )
 
 = Journal des interventions
@@ -102,6 +102,97 @@ capture ou un export horodaté rangé dans le dossier des preuves.
 #petit(table(
   columns: (auto, 0.9fr, 0.8fr, 2fr, 1.2fr, 1.2fr),
   table.header([Date et heure], [Qui], [US / tâche], [Ce qui a été fait], [Résultat], [Preuve]),
+  [04/12/2026 17:19],
+  [Virginie],
+  [\#71 (\#77)],
+  [Test sur un nouveau client Windows 10 (disque de 30 Go) joint au domaine, dans l'OU Ordinateurs : au démarrage, le script de `GPO_​Ordinateurs_​Office` lance l'installation depuis `\\​ROM-DC01\​Deploiement$`],
+  [Début 17:17:36, fin 17:19:34, code 0 ; `WINWORD​.EXE` présent ; Office LTSC Professionnel Plus 2024 fr-fr],
+  [`C:\​Windows\​Temp\​Office​Install_​GPO​.log`, `gpresult /r`],
+
+  [04/12/2026 16:22],
+  [Virginie],
+  [\#71 (\#77)],
+  [Premier test sur un client (DESKTOP-9KUPRAN) : la GPO lance bien le script et l'installeur lit les sources sur le partage],
+  [Échec, code 17004 (erreur 30179 dans le log) : disque du client trop petit, voir Incidents],
+  [Logs `DESKTOP-9KUPRAN-​20261204-​1622*​.log`],
+
+  [04/12/2026 16:06],
+  [Virginie],
+  [\#71 (\#72)],
+  [Sources d'Office LTSC 2024 (version 16.0.17932.21140, 64 bits, français) téléchargées avec l'ODT depuis un PC du VLAN 70 (14:58 à 16:04), puis copiées dans `D:\​Deploiement\​Office\​Office` par le partage],
+  [3,49 Go sur le serveur, tous les fichiers stream, `.cab` et `.cat` présents ; `Domain Computers` en lecture (RX) hérité],
+  [`Get-ChildItem`, `icacls`],
+
+  [04/12/2026 15:20],
+  [Filipe],
+  [\#97 (\#99 à \#107)],
+  [Site web de la société en HTTPS sur une VM IIS en DMZ : certificat Web Server de l'AC d'entreprise, liaison 443 et redirection HTTP vers HTTPS, enregistrement DNS `www` dans la zone italie.lan, IP virtuelle et règle WAN vers DMZ avec IPS sur le FortiGate, durcissement (TLS 1.2 minimum, pare-feu, pas de RDP depuis le WAN), test depuis l'extérieur],
+  [Validé par le professeur (issues fermées)],
+  [Issues \#97 à \#107],
+
+  [04/12/2026 15:10],
+  [Virginie],
+  [\#71 (\#75)],
+  [Ajout du script de démarrage `\\​ROM-DC01\​Deploiement$\​Office\​install_​office​.bat` dans `GPO_​Ordinateurs_​Office` (Computer Configuration) ; partie utilisateur de la GPO désactivée],
+  [Rapport GPMC : script en Startup, SyncForegroundPolicy activé, MaxGPOScriptWait = 0, User settings disabled],
+  [Onglet Settings de GPMC],
+
+  [04/12/2026 14:43],
+  [Virginie],
+  [\#71 (\#72)],
+  [Office Deployment Tool 16.0.20527.20150 (site Microsoft) extrait dans `D:\​Deploiement\​Office` ; création de `configuration​.xml` (ProPlus2024Volume, canal PerpetualVL2024, fr-fr, sans Teams/Lync ni OneDrive, installation silencieuse) et de `install_​office​.bat`],
+  [`setup​.exe`, `configuration​.xml`, `install_​office​.bat` en place ; le téléchargement lancé depuis le serveur ne reçoit rien (voir Incidents)],
+  [`Get-ChildItem D:\​Deploiement\​Office`],
+
+  [04/12/2026 14:15],
+  [Virginie],
+  [\#71 (\#74, \#75)],
+  [Dossier `D:\​Deploiement\​Office` (héritage coupé : Administrators et SYSTEM en contrôle total, `Domain Computers` en lecture) et partage caché `Deploiement$` (lecture pour Authenticated Users) ; GPO `GPO_​Ordinateurs_​Office` créée, liée à l'OU Ordinateurs, avec SyncForegroundPolicy = 1 et MaxGPOScriptWait = 0],
+  [Partage et GPO vérifiés (`Get-SmbShare`, `Get-GPInheritance`)],
+  [Sorties des commandes],
+
+  [04/12/2026 13:17],
+  [Anne-Gaëlle],
+  [\#58 (\#68)],
+  [Tests des GPO avec `gpupdate /force` et `gpresult /r` sur un client],
+  [GPO appliquées ; validé par le professeur],
+  [Issue \#68],
+
+  [04/12/2026 12:02],
+  [Virginie],
+  [\#32 (\#143)],
+  [Date et heure du téléphone IP : options DHCP 042 (serveurs NTP 172.16.80.10 et 172.20.80.30) et 002 (décalage horaire) sur l'étendue du VLAN 60, répliquées vers Milan par le basculement DHCP ; vérification de `w32tm` sur le DC],
+  [Le téléphone affiche la bonne date et la bonne heure],
+  [Sortie `Get-Dhcp​Server​v4​Option​Value`, photo du téléphone],
+
+  [04/12/2026 11:28],
+  [Professeur (PO)],
+  [\#32, \#42, \#55, \#79, \#80, \#89, \#31, \#58],
+  [Sprint review : validation du DHCP (\#140), des PSO, des quotas et alertes, des GPO de sécurité de Théo (NLA pour RDP sur l'OU Serveurs \#81, verrouillage de compte \#83, audit des connexions \#87, justification \#88), de l'AC et des scripts signés de Coralie (\#80, \#89, GPO AllSigned \#95), des GPO d'Anne-Gaëlle (\#59, \#60, \#64, \#65) et de la délégation (\#38)],
+  [Issues passées en Done],
+  [Historique GitHub],
+
+  [04/12/2026 11:27],
+  [Coralie],
+  [\#108 (\#110)],
+  [Début de DNSSEC sur la zone italie.lan : signature de la zone, relevé des paramètres (KSK, ZSK, algorithme, rollover)],
+  [En cours],
+  [Issues \#108, \#110],
+
+  [04/12/2026 09:16],
+  [Virginie],
+  [\#70 (\#73, \#76, \#78)],
+  [Script `Config_​Filtrage_​FSRM​.ps1`, signé avec le certificat de signature de code (stratégie AllSigned) : groupe de fichiers « Italie - Tout sauf Office et images » (Include `*`, Exclude 35 types Office et images), modèle de filtre actif avec événement, filtre appliqué à `D:\​Partage`],
+  [`.docx` et `.png` acceptés ; `.txt`, renommage en `.exe` et `.docm` refusés ; événements 8215],
+  [Sortie du script, Observateur d'événements, commentaire de \#78],
+
+  [03/12/2026 16:36],
+  [Anne-Gaëlle],
+  [\#58 (\#62, \#66)],
+  [GPO par OU et GPO groupes restreints (administrateurs locaux) en cours],
+  [En cours],
+  [Issues \#62, \#66],
+
   [03/12/2026 16:35],
   [Anne-Gaëlle],
   [\#58 (\#65)],
@@ -113,7 +204,7 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [Théo],
   [US15 (\#90 : \#96, \#98, \#102, \#106)],
   [Sauvegardes avec Windows Server Backup : choix de la destination, sauvegarde planifiée de l'état du système du DC (AD, DNS, DHCP), sauvegarde planifiée des données de `D:\Partage` (VSS en bonus), test de restauration],
-  [En cours le 03/12 ; destination, fréquence et résultat du test à compléter],
+  [Pas encore réalisé : US remise en Backlog et reprise par Théo le 04/12 à 12:02],
   [Issues \#96 à \#106],
 
   [03/12/2026 15:52],
@@ -478,6 +569,36 @@ review pour faire valider une story.
   [Error 112 ; e-mail et événement 12325 à 100 %],
   [03/12/2026],
   [Captures],
+  [US07],
+  [Le téléphone IP affiche la date et l'heure],
+  [Heure correcte, reçue par NTP],
+  [Correcte après les options 042 et 002],
+  [04/12/2026],
+  [Photo du téléphone],
+  [US10],
+  [Copier un `.docx` et un `.png` dans `D:\​Partage`],
+  [Acceptés],
+  [Acceptés],
+  [04/12/2026],
+  [Sortie PowerShell],
+  [US10],
+  [Copier un `.txt`, un fichier renommé en `.exe` et un `.docm`],
+  [Refusés, événement dans le journal],
+  [Refusés (accès refusé), événements 8215],
+  [04/12/2026],
+  [Observateur d'événements],
+  [\#71],
+  [`gpresult /r /scope computer` sur un client de l'OU Ordinateurs],
+  [`GPO_​Ordinateurs_​Office` appliquée],
+  [Appliquée (DESKTOP-9KUPRAN)],
+  [04/12/2026],
+  [Capture `gpresult`],
+  [\#71],
+  [Redémarrer un client neuf joint au domaine],
+  [Office installé automatiquement au démarrage],
+  [Code 0 en 2 min, `WINWORD​.EXE` présent, Office LTSC Pro Plus 2024 dans Paramètres > Applications],
+  [04/12/2026],
+  [`Office​Install_​GPO​.log`, captures],
 ))
 
 = Incidents et dépannage
@@ -550,6 +671,48 @@ de dépannage demandée en livrable.
   [Limite acceptée : appel direct PC vers téléphone seulement],
   [—],
   [Limite],
+
+  [04/12/2026],
+  [Code d'erreur `0x80072f8f` à l'installation des outils RSAT sur un client du VLAN 20],
+  [La règle FortiGate 7 (LAN vers Internet) n'autorisait pas le HTTP, utilisé par Windows Update pour vérifier les certificats],
+  [Ajout du service HTTP dans la règle 7],
+  [Journal de trafic du FortiGate],
+  [Résolu],
+
+  [04/12/2026],
+  [Second serveur NTP de l'option 042 saisi en 172.16.80.30],
+  [Faute de frappe (le DC de Milan est en 172.20.80.30)],
+  [Option corrigée puis basculement DHCP répliqué],
+  [`Invoke-Dhcp​Server​v4​Failover​Replication`],
+  [Résolu],
+
+  [04/12/2026 14:47],
+  [Téléchargement d'Office lancé depuis ROM-DC01 bloqué (dossier à 0,04 Go, aucun octet reçu sur la carte réseau)],
+  [Non trouvée (piste : règle 802 du VLAN 80, inspection ou SD-WAN du FortiGate, Delivery Optimization)],
+  [Téléchargement fait depuis un PC du VLAN 70 (environ 56 Mo/min), puis copie vers `Deploiement$` par SMB ; session `net use` et identifiants enregistrés supprimés ensuite],
+  [`Get-Net​Adapter​Statistics`, `Get-Delivery​Optimization​Status`],
+  [Contourné],
+
+  [04/12/2026 16:22],
+  [Office non installé sur le premier client, code 17004 dans `Office​Install_​GPO​.log`],
+  [Log de l'installeur : erreur 30179 `Pipeline​Insufficient​DiskSpace`, 4422 Mo requis pour 3161 Mo libres (disque de la VM de 14 Go)],
+  [Nouveau client avec un disque de 30 Go ; prérequis noté : 4,5 Go libres sur les postes],
+  [`Select-String` sur `C:\​Windows\​Temp\​<machine>-*​.log`],
+  [Résolu],
+
+  [04/12/2026],
+  [Icône « Office » dans le menu Démarrer d'un client sans Office],
+  [Application « Office » (hub Microsoft 365) préinstallée dans Windows 10, pas la suite Office],
+  [Preuve de l'installation par `WINWORD​.EXE` et le log du script, pas par cette icône],
+  [`Test-Path`],
+  [Expliqué],
+
+  [04/12/2026],
+  [Entrée `ITALIE\​virginie​.mairesse` en contrôle total sur `D:\​Deploiement`],
+  [Ajoutée par l'Explorateur Windows (bouton « Continuer » de l'UAC à l'ouverture du dossier)],
+  [Laissée en place (compte déjà administrateur) ; préférer PowerShell en mode administrateur pour ce type de dossier],
+  [`icacls`],
+  [Connu],
 
   ..vides(6, n: 1),
 ))
@@ -661,6 +824,41 @@ Les choix qu'on devra défendre en sprint review, avec qui a décidé et pourquo
   [Pouvoir refaire le test devant le professeur ; remis à 60 min après validation],
   [Virginie],
 
+  [04/12/2026],
+  [Filtrage en liste blanche : groupe « tout sauf Office et images » (Include `*`, Exclude des types autorisés), filtre actif],
+  [Le cahier des charges n'autorise que les fichiers Office et les images ; une liste noire laisserait passer les types non prévus],
+  [Virginie],
+
+  [04/12/2026],
+  [Fichiers Office avec macros (`.docm`, `.xlsm`, `.pptm`) refusés],
+  [Les macros sont un vecteur courant de logiciels malveillants],
+  [Virginie],
+
+  [04/12/2026],
+  [Options DHCP 042 (NTP) et 002 (décalage horaire) pour l'heure du téléphone],
+  [Le Polycom prend son heure par NTP ; les deux DC servent l'heure du domaine],
+  [Virginie],
+
+  [04/12/2026],
+  [Office LTSC 2024 (licence en volume) déployé avec l'Office Deployment Tool, lancé par un script de démarrage d'une GPO ordinateur, au lieu d'un paquet MSI attribué],
+  [Office n'existe plus en MSI depuis 2019 et aucun média Office 2016 n'est disponible ; LTSC 2024 est la version perpétuelle la plus récente],
+  [Virginie],
+
+  [04/12/2026],
+  [Sources dans `D:\​Deploiement` (partage caché `Deploiement$`), en dehors de `D:\​Partage`],
+  [Le filtrage FSRM de `D:\​Partage` bloquerait les `.exe`, `.dat` et `.cab` d'Office ; les postes n'ont que la lecture],
+  [Virginie],
+
+  [04/12/2026],
+  [SyncForegroundPolicy = 1, MaxGPOScriptWait = 0 et partie utilisateur désactivée dans `GPO_​Ordinateurs_​Office`],
+  [Attendre le réseau au démarrage, ne pas couper l'installation au bout de 10 min, traitement plus rapide],
+  [Virginie],
+
+  [04/12/2026],
+  [Office installé en français, 64 bits, sans Teams/Lync ni OneDrive, sans activation],
+  [Postes et utilisateurs francophones ; pas de serveur KMS ni de clé MAK dans le projet],
+  [Virginie],
+
   ..vides(4, n: 1),
 ))
 
@@ -673,11 +871,16 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
 #table(
   columns: (1fr, auto, 1fr, auto),
   table.header([Nom de la GPO], [Liée à], [Ce qu'elle fait], [US]),
-  [Fond d'écran (nom à compléter)], [À compléter], [Fond d'écran de la société], [\#59],
-  [Menu Démarrer (nom à compléter)], [À compléter], [Retire les jeux et applications inutiles], [\#64],
+  [`GPO_​FondEcran`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Fond d'écran de la société], [\#59],
+  [`GPO_​MenuDemarrer`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Retire les jeux et applications inutiles], [\#64],
   [Redirection de Documents (nom à compléter)], [À compléter], [Redirige le dossier Documents vers le partage de redirection], [\#60],
   [Panneau de configuration et invite de commande (nom à compléter)], [À compléter], [Interdit le panneau de configuration et l'invite de commande, sauf pour Informatique], [\#65],
-  ..vides(4, n: 1),
+  [`GPO_​AdminsLocaux`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Administrateurs locaux des postes (groupes restreints, en cours)], [\#66],
+  [`GPO_​HorrairesConnexions`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Horaires de connexion et de déconnexion], [\#142],
+  [`GPO_​Scripts_​AllSigned`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Stratégie d'exécution PowerShell AllSigned (Coralie)], [\#95],
+  [GPO de sécurité de Théo (noms à compléter)], [OU Serveurs pour la NLA], [NLA obligatoire pour RDP, verrouillage de compte, audit des connexions], [\#81, \#83, \#87],
+  [`GPO_​Ordinateurs_​Office`], [OU Ordinateurs], [Script de démarrage qui installe Office LTSC 2024 ; attendre le réseau au démarrage ; pas de limite de temps pour les scripts ; partie utilisateur désactivée], [\#75],
+  ..vides(2, n: 1),
 )
 
 == Scripts
@@ -691,7 +894,10 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
   [`Etape1_​Switches_​VLAN60_​Relais​.txt`], [Switches : VLAN 60, HSRP, relais DHCP], [03/12/2026], [—], [Dossier de l'équipe],
   [`script_​FW_​DHCP_​AD_​Site1​.txt`], [FortiGate : accès AD entre sites, VLAN invités], [03/12/2026], [—], [Dossier de l'équipe],
   [`script_​VLAN80_​Site1​.txt`], [FortiGate : VLAN 80, réplication AD, sortie Internet, RDP admin], [01/12/2026], [—], [Projet Cyber],
-  [Liste des utilisateurs RH (Coralie, \#92)], [Liste les utilisateurs de l'OU Ressources Humaines, exigence du cahier des charges ; signature prévue en \#93], [02/12/2026], [Non], [À compléter],
+  [Liste des utilisateurs RH (Coralie, \#92)], [Liste les utilisateurs de l'OU Ressources Humaines, exigence du cahier des charges], [02/12/2026], [Oui (\#93)], [À compléter],
+  [`Config_​Filtrage_​FSRM​.ps1`], [Groupe de fichiers, modèle et filtre actif FSRM sur `D:\​Partage` (US11, \#70)], [04/12/2026], [Oui (certificat de signature de code)], [`C:\​Scripts` du DC],
+  [`configuration​.xml`], [Configuration de l'Office Deployment Tool : Office LTSC 2024, fr-fr, 64 bits, silencieux (\#71)], [04/12/2026], [—], [`D:\​Deploiement\​Office`],
+  [`install_​office​.bat`], [Script de démarrage de `GPO_​Ordinateurs_​Office` : installe Office si Word est absent et écrit un log sur le poste (\#71)], [04/12/2026], [—], [`D:\​Deploiement\​Office`],
 ))
 
 == Sauvegardes
@@ -699,8 +905,8 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
 #table(
   columns: (1fr, auto, auto, auto),
   table.header([Quoi], [Destination], [Fréquence], [Dernier test de restauration]),
-  [État du système (AD, DNS, DHCP) — Théo, \#98], [À compléter], [À compléter], [À compléter (\#106)],
-  [Données partagées (`D:\Partage`), VSS en bonus — Théo, \#102], [À compléter], [À compléter], [À compléter (\#106)],
+  [État du système (AD, DNS, DHCP) — Théo, \#98], [À compléter (\#96)], [À compléter], [À faire (\#106) ; en Backlog au 04/12],
+  [Données partagées (`D:\Partage`), VSS en bonus — Théo, \#102], [À compléter (\#96)], [À compléter], [À faire (\#106) ; en Backlog au 04/12],
 )
 
 == Comptes d'administration
