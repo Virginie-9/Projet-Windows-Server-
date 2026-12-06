@@ -24,6 +24,7 @@
   body
 }
 
+
 // Lignes vides à remplir à la main (n lignes de c colonnes)
 #let vides(c, n: 2) = range(c * n).map(_ => [~])
 
@@ -132,7 +133,7 @@ Répartition des tâches :
   - Niveau fonctionnel et tests du contrôleur de domaine.
   - Compléter le journal de bord.
 - Problèmes rencontrés :
-  - [À compléter]
+  - `/`
 
 *Quenon Coralie :*
 - Tâches réalisées :
@@ -187,7 +188,7 @@ Répartition des tâches :
 - Tâches à faire :
   - Délégation par département (\#31) et dossiers partagés (\#48).
 - Problèmes rencontrés :
-  - [À compléter]
+  - Réinstallation de ROM-DC01 le matin (forêt reconstruite) : `dcdiag` et `nslookup` faits l'après-midi sur la nouvelle forêt
 
 *Quenon Coralie :*
 - Tâches réalisées :
@@ -414,7 +415,9 @@ Répartition des tâches :
 - Tâches à faire :
   - GPO par OU (\#62), groupes restreints (\#66), console MMC restreinte (\#36).
 - Problèmes rencontrés :
-  - [À compléter]
+  - `gpresult /scope computer` refusé hors invite de commandes administrateur 
+  - RSAT impossible à installer sur le client (erreur 0x80072f8f, réglé côté FortiGate) 
+  - Copie des consoles dans NETLOGON refusée depuis le client (à faire sur le DC) 
 
 *Quenon Coralie :*
 - Tâches réalisées :
@@ -518,4 +521,4 @@ Points positifs :
 - [...]
 
 Points à améliorer :
-- [...]
+- [...]
