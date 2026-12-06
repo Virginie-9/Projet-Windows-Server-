@@ -112,21 +112,29 @@ rapport Scrum, qui suit les sprints.
   [À compléter],
 
   [Quenon Coralie],
-  [Préparation matérielle et nettoyage du serveur Dell R420 ; effacement des configurations
-   (Lifecycle Controller / iDRAC) ; installation de Windows Server 2019 en anglais ;
-   initialisation des disques en GPT ; renommage du serveur ; configuration réseau du serveur
-   avec Filipe ; début du cahier de bord du serveur de Milan],
-  [\#114, \#115, \#117, \#118, \#119, \#121, \#122, \#120],
-  [\#117 à \#122 faits ; \#114, \#115 et \#120 en cours],
-  [À compléter],
+  [Nom de domaine `italie.lan` corrigé sur le switch et le routeur de l'Agence 1 ; état des lieux
+   du Dell R420 (UEFI, iDRAC Enterprise, PERC H310 Mini) ; iDRAC remis à zéro, mot de passe par
+   défaut remplacé et interface réseau de l'iDRAC désactivée ; RAID refait : VD0 `System` en RAID 1
+   (2 × 136 Go) pour Windows, VD1 `Data` en RAID 1 (2 × 278 Go) pour NTDS, journaux et SYSVOL,
+   un disque de secours global ; installation de Windows Server 2019 Standard et renommage en
+   MIL-DC01],
+  [\#114, \#115, \#116, \#117, \#118, \#122],
+  [Faits],
+  [Ancienne configuration RAID et mauvais nom de domaine sur les équipements réseau : RAID
+   reconstruit, domaine corrigé avant la promotion],
 
   [Silva Da Costa Filipe],
-  [Switch SW2-01 et règles du FortiGate 60F pour le serveur de Milan ; configuration réseau du
-   serveur avec Coralie ; bureau à distance sécurisé ; effacement iDRAC avec Coralie ;
-   IP statique et DNS primaire pointant vers Rome],
-  [\#124, \#121, \#125, \#115, \#123],
-  [\#124, \#121, \#125 faits ; \#123 en cours],
-  [À compléter],
+  [Planification (cahier des charges, topologie, plan d'adressage) et backlog de l'Agence 1
+   (\#114 à \#139) ; réponses du prof (\#139) ; SW2-01 : Fa0/15 en VLAN 80 avec port-security ;
+   FortiGate 60F : objets, règle 18 (RDP depuis le VLAN 70), 19 (clients vers MIL-DC01), 20 et 21
+   (DC Milan ↔ DC Rome) ; disque `Data` en GPT (`D:`) ; nom MIL-DC01 choisi avec Coralie
+   (nommage par ville, modèle ROM-DC01 proposé au Site 1) ; IP 172.20.80.30/24 ; RDP avec NLA ;
+   sites AD Rome et Milan créés sur le DC de Rome avec le Site 1],
+  [\#139, \#124, \#119, \#122, \#121, \#125, \#16],
+  [Faits],
+  [Ping et DNS vers le DC de Rome bloqués au dernier saut côté Site 1 (corrigé par le Site 1) ;
+   horloge du Dell en 2018, promotion impossible (Kerberos) : heure réglée puis synchronisée sur
+   Rome],
 )
 
 *Décisions du jour*
@@ -136,6 +144,9 @@ rapport Scrum, qui suit les sprints.
 - RAID de ROM-DC01 : 7 disques, RAID 1 (2 disques) pour le système, RAID 5 (4 disques) pour les
   données, 1 disque de secours global.
 - Niveau fonctionnel de la forêt en 2016, à cause du DC de Milan en Windows Server 2019.
+- RAID de MIL-DC01 : deux RAID 1 (système ; NTDS, journaux et SYSVOL) et un disque de secours
+  global ; iDRAC désactivé sur le réseau.
+- Nommage des DC par ville : MIL-DC01 et ROM-DC01 (demande du prof).
 - Réplication AD par le tunnel VPN WAN2, WAN1 en secours.
 - Politique de mot de passe de 15 caractères par une PSO, la Default Domain Policy étant
   limitée à 14.
@@ -144,6 +155,9 @@ rapport Scrum, qui suit les sprints.
 *Questions en attente pour le Product Owner*
 - Serveur SMTP pour les alertes de quota : à installer ou à simuler ?
 - Téléphones IP : physiques ou simulés ? Le numéro par client se configure-t-il ?
+
+*Réponses du prof à l'Agence 1 (\#139)* : Windows Server 2019 validé sur le Dell R420 ;
+réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
 
 == Mercredi 02/12/2026
 
@@ -173,21 +187,25 @@ rapport Scrum, qui suit les sprints.
   [À compléter],
 
   [Quenon Coralie],
-  [Fin de la préparation du serveur Dell R420 (nettoyage, effacement iDRAC, reconstruction du
-   RAID) ; script qui liste les utilisateurs de l'OU RH ; début de l'autorité de certification
-   (AD CS) sur ROM-DC01],
-  [\#114, \#115, \#116, \#92, \#80],
-  [\#114 à \#116 terminés, \#92 fait ; \#80 en cours],
-  [À compléter],
+  [Script `Get-RHUsers.ps1` qui liste les utilisateurs de l'OU Ressources Humaines ; préparation
+   de l'installation d'AD CS, des certificats de signature de code et de la GPO `AllSigned`],
+  [\#92, \#80, \#89],
+  [\#92 fait ; AD CS préparé],
+  [AD CS bloqué par la réinstallation de ROM-DC01 (serveur rendu l'après-midi) : travail
+   préparé hors ligne],
 
   [Silva Da Costa Filipe],
-  [Avec Théo : AD DS, DNS et sites AD de Rome ; à Milan : IP statique et DNS vers Rome,
-   installation d'AD DS, promotion en contrôleur de domaine secondaire, vérification de la
-   réplication avec Rome ; DHCP de Milan (étendues, options 003/006/015, relais sur le
-   FortiGate 60F) et premier poste joint au domaine],
-  [\#13, \#15, \#16, \#123, \#126 à \#129, \#130 à \#133],
-  [Faits],
-  [À compléter],
+  [Appui au Site 1 pour la réinstallation de ROM-DC01 (listes de vérification : niveau
+   fonctionnel 2016, fuseau horaire, source NTP externe sur l'émulateur PDC, redirecteurs DNS),
+   avec Théo pour AD DS, DNS et sites AD ; Windows Update sur MIL-DC01 ; promotion de MIL-DC01
+   en DC supplémentaire (DNS, catalogue global, site Milan, base sur `D:`) et vérification de la
+   réplication dans les deux sens ; DHCP de Milan (VLAN 15, 30, 35, relais du FortiGate 60F) ;
+   poste MIL-PC01 joint au domaine ; RDP réservé aux admins],
+  [\#13, \#15, \#16, \#138, \#126 à \#129, \#130 à \#133, \#125],
+  [Faits (VLAN 35 configuré, non testé)],
+  [Promotion refusée avec `ITALIE\filipe.costa` (format UPN utilisé) ; DHCP jeté par IP Source
+   Guard (option 82 désactivée sur le 60F) ; DNS fixe d'un ancien labo sur la VM cliente ;
+   session avancée Hyper-V réservée aux admins ; carte USB du PC admin en APIPA],
 )
 
 *Décisions du jour*
@@ -197,6 +215,8 @@ rapport Scrum, qui suit les sprints.
   reste à traiter à part (\#137).
 - AD CS : autorité de certification racine d'entreprise installée sur ROM-DC01 (serveur unique
   du Site 1).
+- ROM-DC01 réinstallé le 02/12 (forêt reconstruite) : fuseau horaire, source NTP externe sur
+  l'émulateur PDC et redirecteurs DNS vérifiés avant de promouvoir MIL-DC01.
 
 == Jeudi 03/12/2026 — sprint review 1
 
@@ -234,18 +254,28 @@ rapport Scrum, qui suit les sprints.
 
   [Quenon Coralie],
   [AD CS sur ROM-DC01 : AC racine d'entreprise, modèles Code Signing et Web Server publiés,
-   sauvegarde de l'AC ; certificat de signature de code délivré à l'administrateur ; début de la
-   signature des scripts et de la GPO AllSigned],
-  [\#80, \#84, \#85, \#86, \#91, \#89, \#93, \#95],
-  [\#80 à \#86 et \#91 faits ; \#89, \#93, \#95 en cours],
-  [À compléter],
+   sauvegarde de l'AC dans `C:\Backup_CA` ; certificat de signature de code de Théo, puis un
+   certificat par membre (3 sur ROM-DC01, 2 sur MIL-DC01) ; signature et vérification
+   (`Get-AuthenticodeSignature`) des scripts de l'équipe (script RH, `Deploiement_AD_Italie`,
+   `Config_DHCP_Rome`, horaires de connexion, partages, délégation, import, filtrage FSRM)],
+  [\#80, \#84, \#85, \#86, \#91, \#89, \#93],
+  [\#80 à \#86 et \#91 faits ; \#89 et \#93 en cours],
+  [Un seul membre avait un certificat (droits d'inscription donnés sur le modèle) ; chaque script
+   ajouté ou modifié doit être signé à nouveau avant `AllSigned`],
 
   [Silva Da Costa Filipe],
-  [Sauvegardes du serveur de Milan (état du système vers le NAS, copie et test de
-   restauration) ; RODC pour le site de Milan],
-  [\#134, \#135, \#136, \#137],
-  [En cours],
-  [À compléter],
+  [Démonstration de la réplication dans les deux sens ; DNS inverse (DHCP en « Always
+   dynamically update », service DHCP dans la règle 19) ; basculement DHCP : relations Milan-Rome
+   et Rome-Milan en hot standby (réserve 5 %, MCLT 1 h), TCP 647 ouvert, relais vers les deux
+   serveurs des deux côtés, test Rome → Milan validé ; sauvegardes de MIL-DC01 : Windows Server
+   Backup vers le partage caché `Sauvegardes_Milan$` sur ROM-DC01, test de restauration (SHA256
+   identiques), script `Sauvegarde_MIL-DC01.ps1` planifié chaque nuit à 01:00 (3 versions) ;
+   plan de sauvegarde],
+  [\#134, \#135, \#136],
+  [Faits, en review],
+  [Tunnel WAN2 tombé à 09:56 (câble du Site 1 sur le mauvais port de SW3-01, rétabli à 10:04,
+   bascule automatique sur WAN1) ; `repadmin` refusé sans PowerShell admin ; une seule version
+   gardée sur un partage (script à dossiers datés) ; premier lancement manuel interrompu],
 )
 
 *Décisions du jour*
@@ -259,6 +289,11 @@ rapport Scrum, qui suit les sprints.
   e-mail aux responsables du département ou du sous-département, à l'administrateur pour
   Direction et Commun.
 - Les données partagées sont sur `D:\Partage` (pas de volume E:).
+- Basculement DHCP entre les deux DC, en hot standby : chaque site est actif pour ses propres
+  étendues et sert de secours à l'autre (réserve 5 %, MCLT 1 h).
+- Sauvegardes croisées hors site : MIL-DC01 sauvegarde sur ROM-DC01 (`Sauvegardes_Milan$`),
+  ROM-DC01 doit sauvegarder sur MIL-DC01 (`BackupRome$`, \#90).
+- Un certificat de signature de code par membre de l'équipe.
 
 *Retour de la sprint review*
 - Validation des user stories par le Product Owner prévue le 04/12 ; toutes les tâches
@@ -297,22 +332,30 @@ rapport Scrum, qui suit les sprints.
   [À compléter],
 
   [Quenon Coralie],
-  [Validation par le PO de l'autorité de certification et des scripts signés (certificat de
-   signature de code, script RH signé, GPO AllSigned) et de l'installation du serveur de Milan ;
-   début de DNSSEC sur la zone italie.lan (11:27)],
-  [\#80, \#89 (\#91, \#92, \#93, \#95), \#117, \#108 (\#110)],
-  [\#80, \#89, \#117 validés ; \#108 en cours],
-  [À compléter],
+  [GPO `AllSigned` sur le domaine : certificats publics Code Signing des membres dans les
+   Éditeurs approuvés, stratégie « scripts signés uniquement » ; tests : script RH signé exécuté,
+   copie non signée refusée ; validation par le PO de l'AC et des scripts signés ; DNSSEC :
+   étude du fonctionnement (ZSK, KSK, DNSKEY, RRSIG, DS, NSEC3, Key Master, retrait), configuration
+   en attente],
+  [\#89 (\#95), \#80, \#108],
+  [\#80 et \#89 validés ; \#108 en préparation],
+  [Export du `.cer` impossible sur MIL-DC01 (certificat demandé depuis la session de chaque
+   membre) ; certificats répartis sur deux DC ; DNSSEC à coordonner avec toute l'équipe],
 
   [Silva Da Costa Filipe],
-  [Validation par le PO du serveur de Milan (réseau, bureau à distance, DC secondaire,
-   réplication, DHCP, poste joint) ; site web de la société en HTTPS (VM IIS en DMZ, certificat
-   Web Server, redirection HTTP vers HTTPS, enregistrement `www`, IP virtuelle et règle avec IPS
-   sur le FortiGate, durcissement, test depuis l'extérieur) validé vers 15:20 ; sauvegardes de
-   SVP-03 en review, RODC en cours],
-  [\#121, \#125, \#126, \#130, \#97 (\#99 à \#107), \#134, \#137],
-  [\#97 et Milan validés ; \#134 en review ; \#137 en cours],
-  [À compléter],
+  [Sauvegarde planifiée de 01:00 réussie (AD marqué sauvegardé) ; sécurisation RDP selon le
+   document du Site 1 (GPO « SEC - RDP NLA », RDP limité au VLAN 70, audit 4624/4625) ;
+   verrouillage de compte 5 essais / 15 min dans la Default Domain Policy avec le Site 1 ;
+   redirecteurs DNS de MIL-DC01, baux de Milan à 8 h ; basculement DHCP Milan → Rome validé ;
+   site web SVP-01 (Apache) en DMZ : certificat de l'AC d'entreprise, HTTPS et redirection 301,
+   `www` en CNAME, règle 24 Site 1 → DMZ avec IPS ; chiffrement SMB obligatoire et SMB1 supprimé ;
+   corbeille AD vérifiée à Milan ; RODC préparé (site « Turin », portable de l'école) ; guide de
+   démonstration ; validation par le PO de Milan et du site web],
+  [\#97 (\#99 à \#107), \#121, \#125, \#126, \#130, \#134, \#137],
+  [\#97 et Milan validés ; \#134 en review ; \#137 préparé],
+  [Verrouillage resté à 0 (`gpupdate` sur l'émulateur PDC) ; `www` introuvable (cache négatif,
+   réplication + `Clear-DnsClientCache`) ; avertissement de certificat dû à l'inspection du
+   FortiGate ; Site 1 sans accès au site (règle 24 ajoutée)],
 )
 
 *Décisions du jour*
@@ -324,24 +367,32 @@ rapport Scrum, qui suit les sprints.
   sources dans `D:\Deploiement`, hors du filtrage de `D:\Partage`, en lecture pour les
   ordinateurs du domaine ; Office non activé (pas de KMS).
 - Les scripts PowerShell sont signés avec le certificat de signature de code (GPO AllSigned) et
-  re-signés après chaque modification.
+  re-signés après chaque modification ; les certificats publics des membres sont distribués
+  dans les Éditeurs approuvés par GPO.
+- Verrouillage de compte après 5 échecs pendant 15 min, dans la Default Domain Policy.
+- Corbeille AD activée sur toute la forêt (irréversible).
+- Chiffrement SMB obligatoire sur MIL-DC01 (clients SMB 3 uniquement), SMB1 supprimé.
+- Site web : clé privée générée sur SVP-01 (elle ne quitte pas le serveur), `www` en alias de
+  SVP-01, accès du Site 1 vers la DMZ seulement dans ce sens.
+- DNSSEC mis en attente jusqu'à la coordination de toute l'équipe.
 
 *Retour du Product Owner*
 - Validés : DHCP, PSO, quotas et alertes, GPO de sécurité, AC et scripts signés, GPO de
   l'environnement des employés, dossiers partagés, délégation, serveur de Milan, site web HTTPS.
+- Démonstrations de l'Agence 1 prêtes (RDP, DNS, réplication, basculement DHCP).
 - Reste pour la VoIP : régler la date et l'heure du téléphone (fait le jour même, \#143).
 - À montrer : filtrage des fichiers (\#70), heure du téléphone (\#143), déploiement d'Office (\#71).
 
 = Points ouverts
 
 #petit(table(
-  columns: (auto, 1fr, auto, auto),
+  columns: (auto, 2fr, 0.8fr, 1.2fr),
   table.header([Ouvert le], [Point], [Qui], [Statut]),
   [01/12/2026], [Confirmer sur quel switch est branché ROM-DC01 (`show standby brief`) et
    inverser si besoin les distances des routes 80/81 sur le FortiGate], [Virginie, Théo], [Résolu le 03/12 (SWL3-1 Gi1/0/36)],
   [01/12/2026], [Placer NTDS et SYSVOL sur le RAID 1 (le cours déconseille le RAID 5 pour la base AD)], [Théo], [Ouvert],
   [01/12/2026], [Désigner les employés de Milan (groupe `GG_Utilisateurs_Milan`)], [Agence 1], [Ouvert],
-  [01/12/2026], [Règles FortiGate miroirs côté Agence 1 pour la réplication AD], [Agence 1], [Ouvert],
+  [01/12/2026], [Règles FortiGate miroirs côté Agence 1 pour la réplication AD], [Agence 1], [Résolu (règles 20 et 21 du 60F, 800 et 801 du 60E ; TCP 647 ajouté le 03/12)],
   [03/12/2026], [Faire confirmer par le Product Owner l'usage de smtp4dev pour les alertes de quota (\#9)], [Virginie], [Résolu le 04/12 (quotas validés avec smtp4dev)],
   [03/12/2026], [Remettre à 60 min le délai entre deux alertes FSRM après la démonstration], [Virginie], [Ouvert],
   [03/12/2026], [Ajouter l'IP 172.16.70.53 à l'ACL d'administration des switches], [Théo], [Ouvert],
@@ -351,5 +402,8 @@ rapport Scrum, qui suit les sprints.
   [04/12/2026], [Sauvegarde des serveurs de Rome (\#90) : destination, état du système, données, test de restauration], [Théo], [Ouvert],
   [04/12/2026], [Autoriser le VLAN 60 dans la règle 805 pour joindre le second serveur NTP (DC de Milan)], [Virginie], [Ouvert],
   [04/12/2026], [Passer \#71, \#75 et \#77 en In review sur GitHub], [Virginie], [Ouvert],
+  [04/12/2026], [Avertissement de certificat sur le site web : inspection HTTPS du FortiGate (mode « Protecting SSL Server » non appliqué)], [Filipe], [Ouvert],
+  [04/12/2026], [DNSSEC sur italie.lan : configuration à coordonner avec toute l'équipe], [Coralie], [Ouvert],
+  [04/12/2026], [RODC : installer `TUR-RODC01` sur le portable de l'école (site « Turin »)], [Filipe], [Ouvert],
   ..vides(4, n: 1),
-))
+))

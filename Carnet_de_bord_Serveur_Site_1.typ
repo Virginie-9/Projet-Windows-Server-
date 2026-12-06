@@ -65,7 +65,7 @@ Format demandé par le cahier des charges, pré-rempli avec les valeurs connues 
   [VLAN / port], [VLAN 80 Serveurs, SWL3-1 Gi1/0/36 (confirmé le 03/12/2026, port-security conservé sur ce port)],
   [Système], [Windows Server 2025, en anglais],
   [Niveau fonctionnel], [Forêt et domaine en Windows Server 2016 (DC de Milan en 2019)],
-  [DC partenaire], [Milan, MIL-DC01, Windows Server 2019, 172.20.80.30, réplication par le VPN WAN2],
+  [DC partenaire], [Milan, MIL-DC01, Windows Server 2019, 172.20.80.30, réplication par le VPN WAN2 (WAN1 en secours) ; partenaire de basculement DHCP (relations Rome-Milan et Milan-Rome)],
   [Équipe], [Mairesse Virginie, Dubois Théo, Dubie Anne-Gaëlle],
 )
 
@@ -84,7 +84,7 @@ Tout le Site 1 tient sur ce serveur physique : chaque rôle installé s'ajoute i
 )
 
 #table(
-  columns: (1fr, auto, auto, auto),
+  columns: (1fr, 0.7fr, 0.7fr, 1.2fr),
   table.header([Rôle/feature], [Installé le], [Par], [User story]),
   [AD DS], [02/12/2026], [Théo, Filipe], [US02 (\#13)],
   [DNS], [02/12/2026], [Théo, Filipe], [US02 (\#15)],
@@ -126,7 +126,7 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [04/12/2026 15:20],
   [Filipe],
   [\#97 (\#99 à \#107)],
-  [Site web de la société en HTTPS sur une VM IIS en DMZ : certificat Web Server de l'AC d'entreprise, liaison 443 et redirection HTTP vers HTTPS, enregistrement DNS `www` dans la zone italie.lan, IP virtuelle et règle WAN vers DMZ avec IPS sur le FortiGate, durcissement (TLS 1.2 minimum, pare-feu, pas de RDP depuis le WAN), test depuis l'extérieur],
+  [Site web de la société en HTTPS sur SVP-01 (Apache) en DMZ : clé et demande de certificat générées sur SVP-01, certificat signé par `italie-ROM-DC01-CA` (modèle Web Server, 2 ans), HTTPS et redirection 301 de HTTP vers HTTPS, enregistrements DNS `SVP-01` (A et PTR) et `www` (CNAME) dans la zone italie.lan, règle FortiGate 24 « Site1-to-DMZ-Web » avec IPS, durcissement (TLS 1.2 minimum, pare-feu, pas de RDP depuis le WAN), test depuis l'extérieur],
   [Validé par le professeur (issues fermées)],
   [Issues \#97 à \#107],
 
@@ -175,8 +175,8 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [04/12/2026 11:27],
   [Coralie],
   [\#108 (\#110)],
-  [Début de DNSSEC sur la zone italie.lan : signature de la zone, relevé des paramètres (KSK, ZSK, algorithme, rollover)],
-  [En cours],
+  [DNSSEC passé en In progress : étude du fonctionnement (ZSK, KSK, DNSKEY, RRSIG, DS, NSEC3, Key Master, ancres de confiance, procédure de retrait) ; la zone italie.lan n'est pas encore signée],
+  [Configuration en attente de coordination avec l'équipe],
   [Issues \#108, \#110],
 
   [04/12/2026 09:16],
@@ -185,6 +185,34 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [Script `Config_​Filtrage_​FSRM​.ps1`, signé avec le certificat de signature de code (stratégie AllSigned) : groupe de fichiers « Italie - Tout sauf Office et images » (Include `*`, Exclude 35 types Office et images), modèle de filtre actif avec événement, filtre appliqué à `D:\​Partage`],
   [`.docx` et `.png` acceptés ; `.txt`, renommage en `.exe` et `.docm` refusés ; événements 8215],
   [Sortie du script, Observateur d'événements, commentaire de \#78],
+
+  [04/12/2026],
+  [Coralie],
+  [\#89 (\#95)],
+  [`GPO_​Scripts_​AllSigned` sur le domaine : certificats publics Code Signing des membres (`.cer`, sans clé privée) dans les Éditeurs approuvés, stratégie d'exécution « scripts signés uniquement »],
+  [`Get-ExecutionPolicy -List` : MachinePolicy en AllSigned ; script RH signé exécuté, copie non signée refusée],
+  [Captures PowerShell],
+
+  [04/12/2026],
+  [Site 1, Filipe],
+  [\#79 (\#83)],
+  [Verrouillage de compte dans la Default Domain Policy : 5 essais, 15 min, remise à zéro après 15 min ; `gpupdate` sur ROM-DC01 (émulateur PDC, qui applique les stratégies de compte) puis réplication forcée vers MIL-DC01],
+  [Testé avec un compte jetable],
+  [Sortie `net accounts`],
+
+  [04/12/2026],
+  [Site 1],
+  [—],
+  [Activation de la corbeille AD sur ROM-DC01 (maître d'attribution des noms) : irréversible, pour toute la forêt],
+  [Activée ; réplication et activation vérifiées sur MIL-DC01 par Filipe],
+  [Centre d'administration Active Directory],
+
+  [04/12/2026],
+  [Filipe],
+  [—],
+  [Basculement DHCP : test dans le sens Milan → Rome ; baux des étendues de Milan passés à 8 h et répliqués sur ROM-DC01 (`Invoke-Dhcp​Server​v4​Failover​Replication`)],
+  [ROM-DC01 sert les clients de Milan quand le DHCP de MIL-DC01 est arrêté : secours validé dans les deux sens],
+  [JDB de l'Agence 1],
 
   [03/12/2026 16:36],
   [Anne-Gaëlle],
@@ -315,7 +343,7 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [03/12/2026 11:25],
   [Coralie],
   [US16 (\#86)],
-  [Sauvegarde de l'autorité de certification (clé privée et base)],
+  [Sauvegarde de l'autorité de certification : clé privée dans un fichier `.p12` protégé par mot de passe et base de l'AC, dans `C:\​Backup_CA`],
   [Sauvegarde faite],
   [Issue \#86],
 
@@ -367,6 +395,27 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [Installation d'AD CS sur ROM-DC01 : autorité de certification racine d'entreprise],
   [AC installée],
   [Issue \#84],
+
+  [03/12/2026],
+  [Filipe],
+  [\#134 à \#136],
+  [Partage caché `Sauvegardes_​Milan$` sur ROM-DC01, accès restreint au compte ordinateur `MIL-DC01$` : destination hors site des sauvegardes de MIL-DC01 (tâche planifiée chaque nuit à 01:00, 3 versions gardées)],
+  [Sauvegarde manuelle (12,6 Go) puis planifiée du 04/12 à 01:00 réussies ; restauration d'un fichier testée (SHA256 identiques)],
+  [JDB de l'Agence 1],
+
+  [03/12/2026],
+  [Filipe, Site 1],
+  [\#32],
+  [Basculement DHCP : relation Rome-Milan (étendues de Rome, ROM-DC01 actif, MIL-DC01 en secours) et Milan-Rome (étendues de Milan, MIL-DC01 actif), mode hot standby, réserve 5 %, MCLT 1 h ; TCP 647 ouvert (règles 800 et 801 du 60E, 20 et 21 du 60F) ; relais `ip helper-address` vers les deux serveurs sur SWL3-1 et SWL3-2],
+  [Test Rome → Milan : DHCP de ROM-DC01 arrêté, PC de Rome servi par MIL-DC01 (bail d'1 h = MCLT)],
+  [Console DHCP (onglet Failover), `ipconfig /all`],
+
+  [03/12/2026],
+  [Coralie],
+  [\#89 (\#91, \#93)],
+  [Certificat de signature de code pour chaque membre (droits d'inscription sur le modèle Code Signing ; 3 sur ROM-DC01, 2 sur MIL-DC01) ; signature avec `Set-Authenticode​Signature` des scripts de l'équipe : `Get-RHUsers​.ps1`, `Deploiement_​AD_​Italie_​V2​.ps1`, `Config_​DHCP_​Rome​.ps1`, `login_​time_​conf​.ps1`, `partage_​de_​fichiers​.ps1`, `role_​perm_​delegue​.ps1`, `admin_​setup​.ps1`, script d'import, `Config_​Filtrage_​FSRM​.ps1`],
+  [`Get-Authenticode​Signature` : Status Valid sur chaque script],
+  [Sortie de la commande],
 
   [02/12/2026 16:35],
   [Virginie],
@@ -427,7 +476,7 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [02/12/2026 13:39],
   [Théo, Filipe],
   [US02 (\#16)],
-  [Sites AD : Default-First-Site-Name renommé en Rome, site Milan créé, sous-réseaux et lien inter-sites],
+  [Sites AD : Default-First-Site-Name renommé en Rome, site Milan créé, sous-réseaux 172.16.0.0/16 (Rome) et 172.20.0.0/16 (Milan), lien Rome-Milan répliqué toutes les 15 min (déjà fait le 01/12 sur l'ancienne forêt, refait sur la nouvelle)],
   [Fait],
   [Issue \#16],
 
@@ -437,6 +486,13 @@ capture ou un export horodaté rangé dans le dossier des preuves.
   [Tests du contrôleur de domaine : `dcdiag`, `nslookup` interne et externe],
   [Voir la section Tests et preuves],
   [Issue \#17],
+
+  [02/12/2026 matin],
+  [Site 1, Filipe],
+  [US02],
+  [Réinstallation de ROM-DC01 et reconstruction de la forêt italie.lan (serveur rendu l'après-midi) ; listes de vérification de Filipe avant et après la promotion : niveau fonctionnel 2016, fuseau horaire, source NTP externe sur l'émulateur PDC, redirecteurs DNS],
+  [Forêt reconstruite ; MIL-DC01 promu ensuite (heure synchronisée sur ROM-DC01, écart 0,0007 s)],
+  [JDB de l'Agence 1],
 
   [01/12/2026 16:20],
   [Virginie],
@@ -599,6 +655,42 @@ review pour faire valider une story.
   [Code 0 en 2 min, `WINWORD​.EXE` présent, Office LTSC Pro Plus 2024 dans Paramètres > Applications],
   [04/12/2026],
   [`Office​Install_​GPO​.log`, captures],
+  [US02],
+  [Créer un objet à Milan et en supprimer un à Rome],
+  [Changements visibles sur l'autre DC],
+  [Réplication dans les deux sens (`repadmin /syncall /AeP`, `/showobjmeta`)],
+  [03/12/2026],
+  [Sorties `repadmin`],
+  [US07],
+  [Arrêter le DHCP de ROM-DC01 et renouveler le bail d'un PC de Rome],
+  [Le PC est servi par MIL-DC01],
+  [Bail d'1 h reçu de MIL-DC01],
+  [03/12/2026],
+  [`ipconfig /all`],
+  [US07],
+  [Arrêter le DHCP de MIL-DC01 et renouveler le bail d'un PC de Milan],
+  [Le PC est servi par ROM-DC01],
+  [Validé],
+  [04/12/2026],
+  [JDB de l'Agence 1],
+  [US14],
+  [Échouer 5 fois l'ouverture de session d'un compte jetable],
+  [Compte verrouillé 15 min],
+  [Verrouillé],
+  [04/12/2026],
+  [JDB de l'Agence 1],
+  [US17],
+  [Lancer le script RH signé, puis une copie non signée],
+  [Le signé s'exécute, la copie est refusée],
+  [Conforme],
+  [04/12/2026],
+  [Captures PowerShell],
+  [US18],
+  [Ouvrir `http://www.italie.lan` depuis un poste du Site 1],
+  [Redirection vers HTTPS, page de la société],
+  [Conforme (avertissement de certificat dû à l'inspection du FortiGate)],
+  [04/12/2026],
+  [Navigateur, `openssl s_client`],
 ))
 
 = Incidents et dépannage
@@ -713,6 +805,62 @@ de dépannage demandée en livrable.
   [Laissée en place (compte déjà administrateur) ; préférer PowerShell en mode administrateur pour ce type de dossier],
   [`icacls`],
   [Connu],
+
+  [01/12/2026],
+  [Depuis Milan, ping et DNS vers le DC de Rome en échec],
+  [Tunnel WAN2 opérationnel, blocage au dernier saut côté Site 1],
+  [Corrigé par le Site 1 ; ping, DNS (UDP et TCP), Kerberos, LDAP et SMB vérifiés],
+  [`tracert`, `Test-Net​Connection`],
+  [Résolu],
+
+  [01/12/2026],
+  [Heure de MIL-DC01 décalée d'1 h par rapport à ROM-DC01 après synchronisation],
+  [Mauvais fuseau horaire sur ROM-DC01],
+  [Corrigé à la source sur ROM-DC01 le 02/12 (forêt reconstruite avec la bonne heure)],
+  [`w32tm /query /status`, `tzutil /g`],
+  [Résolu],
+
+  [03/12/2026 09:56],
+  [Tunnel VPN WAN2 vers Milan tombé],
+  [Câble du Site 1 branché sur Fa0/10 au lieu de Fa0/9 de SW3-01],
+  [Câble remis en place, tunnel rétabli à 10:04 ; le SD-WAN avait basculé seul sur le WAN1, sans couper la réplication],
+  [Moniteur SD-WAN du FortiGate],
+  [Résolu],
+
+  [03/12/2026],
+  [Un seul membre (Théo) avait un certificat de signature de code],
+  [Droits d'inscription du modèle Code Signing non donnés aux autres membres],
+  [Droits d'inscription accordés et un certificat par membre ; tout script ajouté ou modifié est signé à nouveau],
+  [`certmgr​.msc`, `Get-Authenticode​Signature`],
+  [Résolu],
+
+  [04/12/2026],
+  [Verrouillage de compte toujours à 0 après la modification de la Default Domain Policy],
+  [Les stratégies de compte du domaine sont appliquées par l'émulateur PDC (ROM-DC01)],
+  [`gpupdate` sur ROM-DC01 puis réplication forcée vers MIL-DC01],
+  [`net accounts`, `repadmin /syncall`],
+  [Résolu],
+
+  [04/12/2026],
+  [`www​.italie​.lan` introuvable juste après sa création],
+  [MIL-DC01 interroge ROM-DC01 en premier et avait gardé la réponse « n'existe pas » en cache],
+  [Réplication forcée et `Clear-Dns​Client​Cache`],
+  [`Resolve-Dns​Name`],
+  [Résolu],
+
+  [04/12/2026],
+  [Avertissement de certificat dans le navigateur sur le site web],
+  [Inspection HTTPS du FortiGate qui re-signe le certificat avec sa propre AC ; Apache présente bien le certificat de l'AC d'entreprise],
+  [Mode « Protecting SSL Server » sur le FortiGate (non appliqué)],
+  [`openssl s_client`],
+  [Ouvert],
+
+  [04/12/2026],
+  [Les postes du Site 1 n'atteignent pas le site web],
+  [La DMZ était exclue des règles du VPN],
+  [Règle 24 ajoutée sur le 60F, dans le sens Site 1 → DMZ uniquement],
+  [Journal de trafic du FortiGate],
+  [Résolu],
 
   ..vides(6, n: 1),
 ))
@@ -859,6 +1007,46 @@ Les choix qu'on devra défendre en sprint review, avec qui a décidé et pourquo
   [Postes et utilisateurs francophones ; pas de serveur KMS ni de clé MAK dans le projet],
   [Virginie],
 
+  [01/12/2026],
+  [Nommage des contrôleurs de domaine par ville : ROM-DC01 et MIL-DC01],
+  [Demandé par le prof ; proposé par l'Agence 1],
+  [Site 1 + Agence 1],
+
+  [03/12/2026],
+  [Basculement DHCP en hot standby entre ROM-DC01 et MIL-DC01, chaque DC actif pour les étendues de son site (réserve 5 %, MCLT 1 h)],
+  [Le DHCP continue si un des deux serveurs tombe ; le trafic DHCP reste local en temps normal],
+  [Site 1 + Agence 1],
+
+  [03/12/2026],
+  [Sauvegardes croisées hors site : MIL-DC01 sur ROM-DC01 (`Sauvegardes_​Milan$`), ROM-DC01 sur MIL-DC01 (`BackupRome$`)],
+  [Une sauvegarde gardée sur le serveur sauvegardé est perdue avec lui],
+  [Site 1 + Agence 1],
+
+  [03/12/2026],
+  [Un certificat de signature de code par membre de l'équipe],
+  [Chacun signe ses propres scripts ; la signature identifie l'auteur],
+  [Coralie],
+
+  [04/12/2026],
+  [Verrouillage de compte : 5 essais, 15 min, dans la Default Domain Policy],
+  [Freine les attaques par force brute sans bloquer longtemps un employé qui s'est trompé],
+  [Site 1 + Agence 1],
+
+  [04/12/2026],
+  [Corbeille AD activée],
+  [Restaurer un objet supprimé par erreur sans restauration de l'annuaire ; irréversible et pour toute la forêt],
+  [Site 1],
+
+  [04/12/2026],
+  [Clé privée du site web générée sur SVP-01, certificat signé par l'AC d'entreprise ; `www` en alias (CNAME) de SVP-01],
+  [La clé ne quitte jamais le serveur web ; un seul enregistrement A à tenir à jour],
+  [Filipe],
+
+  [04/12/2026],
+  [DNSSEC mis en attente],
+  [Signer la zone touche les deux DC et tous les clients : à faire quand toute l'équipe est disponible],
+  [Coralie],
+
   ..vides(4, n: 1),
 ))
 
@@ -869,7 +1057,7 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
 == GPO
 
 #table(
-  columns: (1fr, auto, 1fr, auto),
+  columns: (1fr, 1fr, 1.6fr, auto),
   table.header([Nom de la GPO], [Liée à], [Ce qu'elle fait], [US]),
   [`GPO_​FondEcran`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Fond d'écran de la société], [\#59],
   [`GPO_​MenuDemarrer`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Retire les jeux et applications inutiles], [\#64],
@@ -877,8 +1065,10 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
   [Panneau de configuration et invite de commande (nom à compléter)], [À compléter], [Interdit le panneau de configuration et l'invite de commande, sauf pour Informatique], [\#65],
   [`GPO_​AdminsLocaux`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Administrateurs locaux des postes (groupes restreints, en cours)], [\#66],
   [`GPO_​HorrairesConnexions`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Horaires de connexion et de déconnexion], [\#142],
-  [`GPO_​Scripts_​AllSigned`], [S'applique à l'OU Ordinateurs (gpresult du 04/12)], [Stratégie d'exécution PowerShell AllSigned (Coralie)], [\#95],
-  [GPO de sécurité de Théo (noms à compléter)], [OU Serveurs pour la NLA], [NLA obligatoire pour RDP, verrouillage de compte, audit des connexions], [\#81, \#83, \#87],
+  [`GPO_​Scripts_​AllSigned`], [Domaine italie.lan], [Stratégie d'exécution PowerShell AllSigned et certificats Code Signing des membres dans les Éditeurs approuvés (Coralie)], [\#95],
+  [« SEC - RDP NLA »], [OU Domain Controllers], [NLA obligatoire pour RDP (Théo) ; appliquée aussi à MIL-DC01], [\#81],
+  [Default Domain Policy], [Domaine italie.lan], [Verrouillage de compte : 5 essais, 15 min, remise à zéro après 15 min], [\#83],
+  [Audit des connexions (nom à compléter)], [À compléter], [Audit des connexions réussies et échouées (événements 4624 et 4625)], [\#87],
   [`GPO_​Ordinateurs_​Office`], [OU Ordinateurs], [Script de démarrage qui installe Office LTSC 2024 ; attendre le réseau au démarrage ; pas de limite de temps pour les scripts ; partie utilisateur désactivée], [\#75],
   ..vides(2, n: 1),
 )
@@ -886,16 +1076,17 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
 == Scripts
 
 #petit(table(
-  columns: (1.5fr, 1.4fr, auto, auto, 1fr),
+  columns: (1.5fr, 1.6fr, 0.9fr, 0.8fr, 1fr),
   table.header([Script], [Rôle], [Version], [Signé], [Emplacement]),
-  [`Deploiement_​AD_​Italie​.ps1`], [Structure de l'annuaire et import des employés (US03, US04), PSO Direction (US06)], [1.1 (02/12/2026)], [Non], [Projet Cyber, `C:\Scripts` du DC],
-  [`Config_​DHCP_​Rome​.ps1`], [Rôle DHCP, autorisation, étendues des VLAN 10, 20 et 60 (US07)], [03/12/2026], [Non], [`C:\Scripts` du DC],
+  [`Deploiement_​AD_​Italie​.ps1`], [Structure de l'annuaire et import des employés (US03, US04), PSO Direction (US06)], [1.1 (02/12/2026), V2 sur le DC], [Oui (V2, 03/12)], [Projet Cyber, `C:\Scripts` du DC],
+  [`Config_​DHCP_​Rome​.ps1`], [Rôle DHCP, autorisation, étendues des VLAN 10, 20 et 60 (US07)], [03/12/2026], [Oui (03/12)], [`C:\Scripts` du DC],
+  [`login_​time_​conf​.ps1`, `partage_​de_​fichiers​.ps1`, `role_​perm_​delegue​.ps1`, `admin_​setup​.ps1`, script d'import], [Horaires de connexion, partages, délégation, administration (auteurs à compléter)], [—], [Oui (03/12)], [`C:\Scripts` du DC],
   [`Config_​Quotas_​FSRM​.ps1`], [Modèles et quotas FSRM avec alertes (US10)], [03/12/2026], [Non], [Projet Cyber, `C:\Scripts` du DC],
   [`Etape1_​Switches_​VLAN60_​Relais​.txt`], [Switches : VLAN 60, HSRP, relais DHCP], [03/12/2026], [—], [Dossier de l'équipe],
   [`script_​FW_​DHCP_​AD_​Site1​.txt`], [FortiGate : accès AD entre sites, VLAN invités], [03/12/2026], [—], [Dossier de l'équipe],
   [`script_​VLAN80_​Site1​.txt`], [FortiGate : VLAN 80, réplication AD, sortie Internet, RDP admin], [01/12/2026], [—], [Projet Cyber],
-  [Liste des utilisateurs RH (Coralie, \#92)], [Liste les utilisateurs de l'OU Ressources Humaines, exigence du cahier des charges], [02/12/2026], [Oui (\#93)], [À compléter],
-  [`Config_​Filtrage_​FSRM​.ps1`], [Groupe de fichiers, modèle et filtre actif FSRM sur `D:\​Partage` (US11, \#70)], [04/12/2026], [Oui (certificat de signature de code)], [`C:\​Scripts` du DC],
+  [`Get-RHUsers​.ps1` (Coralie, \#92)], [Liste les utilisateurs de l'OU Ressources Humaines, exigence du cahier des charges], [02/12/2026], [Oui (\#93)], [`C:\Scripts` du DC],
+  [`Config_​Filtrage_​FSRM​.ps1`], [Groupe de fichiers, modèle et filtre actif FSRM sur `D:\​Partage` (US11, \#70)], [04/12/2026], [Oui], [`C:\​Scripts` du DC],
   [`configuration​.xml`], [Configuration de l'Office Deployment Tool : Office LTSC 2024, fr-fr, 64 bits, silencieux (\#71)], [04/12/2026], [—], [`D:\​Deploiement\​Office`],
   [`install_​office​.bat`], [Script de démarrage de `GPO_​Ordinateurs_​Office` : installe Office si Word est absent et écrit un log sur le poste (\#71)], [04/12/2026], [—], [`D:\​Deploiement\​Office`],
 ))
@@ -903,10 +1094,11 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
 == Sauvegardes
 
 #table(
-  columns: (1fr, auto, auto, auto),
+  columns: (1.4fr, 1fr, 0.8fr, 1fr),
   table.header([Quoi], [Destination], [Fréquence], [Dernier test de restauration]),
-  [État du système (AD, DNS, DHCP) — Théo, \#98], [À compléter (\#96)], [À compléter], [À faire (\#106) ; en Backlog au 04/12],
+  [État du système (AD, DNS, DHCP) de ROM-DC01 — Théo, \#98], [MIL-DC01, partage `BackupRome$` (prévu)], [À compléter], [À faire (\#106) ; en Backlog au 04/12],
   [Données partagées (`D:\Partage`), VSS en bonus — Théo, \#102], [À compléter (\#96)], [À compléter], [À faire (\#106) ; en Backlog au 04/12],
+  [État du système de MIL-DC01, exports DHCP et GPO — Filipe, \#134], [ROM-DC01, partage caché `Sauvegardes_​Milan$`], [Tous les jours à 01:00, 3 versions], [03/12/2026 : fichier restauré, SHA256 identiques],
 )
 
 == Comptes d'administration
@@ -937,4 +1129,4 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
 7 disques au total
 -> RAID 1 avec deux disques sur lesquels seront installé l'OS
 -> RAID 5 sur quatres disques sur lesquels seront situés les données
--> Le dernier disque sert de Global Hot Spare au cas où un disque tombe.
+-> Le dernier disque sert de Global Hot Spare au cas où un disque tombe.
