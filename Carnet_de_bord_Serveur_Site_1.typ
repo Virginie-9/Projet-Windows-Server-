@@ -1249,7 +1249,7 @@ Ce qui existe sur le serveur, tenu à jour à chaque ajout.
 
 == Comptes d'administration
 
-[Jamais de mot de passe dans ce journal : seulement où il est rangé.]
+#IMPORTANT[Jamais de mot de passe dans ce journal : seulement où il est rangé.]
 
 #table(
   columns: (auto, 1fr, 1fr),
