@@ -109,7 +109,7 @@ rapport Scrum, qui suit les sprints.
    Windows Server 2025 ; cahier de bord du serveur],
   [\#5, \#11, \#12, \#7],
   [\#5, \#11, \#12 faits ; \#7 en cours],
-  [À compléter],
+  [/],
 
   [Quenon Coralie],
   [Nom de domaine `italie.lan` corrigé sur le switch et le routeur de l'Agence 1 ; état des lieux
@@ -184,7 +184,7 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
    tâche « time login logout » ; début de la délégation par département et des dossiers partagés],
   [\#14, \#17, \#142, \#31, \#48],
   [\#14, \#17, \#142 faits ; \#31 et \#48 en cours],
-  [À compléter],
+  [Réinstallation de ROM-DC01 le matin (forêt reconstruite) : `dcdiag` et `nslookup` faits l'après-midi sur la nouvelle forêt],
 
   [Quenon Coralie],
   [Script `Get-RHUsers.ps1` qui liste les utilisateurs de l'OU Ressources Humaines ; préparation
@@ -250,7 +250,7 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
    \#62, \#66, \#68],
   [Faits ; \#62, \#66 et \#68 en cours],
   [Les comptes importés doivent changer leur mot de passe à la première connexion : joindre
-   les postes avec un compte d'administration],
+   les postes avec un compte d'administration ; fond d'écran noir sur le client (image en cache, réglé en vidant le cache) ; dossiers de redirection non créés (droits NTFS manquants pour Domain Users sur la racine) ; « copies » d'une GPO qui changeaient toutes ensemble (c'étaient des liens vers la même GPO)],
 
   [Quenon Coralie],
   [AD CS sur ROM-DC01 : AC racine d'entreprise, modèles Code Signing et Web Server publiés,
@@ -329,7 +329,7 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
    connexion ; GPO par OU, groupes restreints et console MMC restreinte en cours],
   [\#58 (\#59, \#60, \#64, \#65, \#68), \#48, \#31 (\#38), \#142, \#62, \#66, \#36],
   [Validés ; \#62, \#66 et \#36 en cours],
-  [À compléter],
+  [`gpresult /scope computer` refusé hors invite de commandes administrateur ; RSAT impossible à installer sur le client (erreur 0x80072f8f, réglé côté FortiGate) ; copie des consoles dans NETLOGON refusée depuis le client (à faire sur le DC) ],
 
   [Quenon Coralie],
   [GPO `AllSigned` sur le domaine : certificats publics Code Signing des membres dans les
@@ -398,6 +398,10 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
   [03/12/2026], [Ajouter l'IP 172.16.70.53 à l'ACL d'administration des switches], [Théo], [Ouvert],
   [03/12/2026], [Recopier les résultats de `dcdiag` et `nslookup` dans le cahier de bord (\#17)], [Anne-Gaëlle], [Ouvert],
   [03/12/2026], [Corriger E: en D: dans les issues \#11 et \#50], [Théo, Anne-Gaëlle], [Ouvert],
+  [04/12/2026], [GPO par OU (\#62) : remettre les liens de l'OU Direction, créer les GPO `GPO_Lecteurs_<Département>` des 7 autres départements, tester Y: et Z:], [Anne-Gaëlle], [Ouvert],
+  [04/12/2026], [Groupes restreints (\#66) : `GG_Informatique_Systemes` absent des Administrateurs locaux du client (nom du groupe en anglais)], [Anne-Gaëlle], [Ouvert],
+  [04/12/2026], [Console MMC restreinte (\#36) : tester la console RH sur un client avec le compte délégué], [Anne-Gaëlle], [Ouvert],
+  [04/12/2026], [Jeux Xbox encore présents sur les autres postes : tester la tâche immédiate de la GPO (\#64)], [Anne-Gaëlle], [Ouvert],
   [04/12/2026], [Trouver pourquoi ROM-DC01 (VLAN 80) ne télécharge pas les sources d'Office (règle 802, inspection, SD-WAN, Delivery Optimization)], [Virginie], [Ouvert],
   [04/12/2026], [Sauvegarde des serveurs de Rome (\#90) : destination, état du système, données, test de restauration], [Théo], [Ouvert],
   [04/12/2026], [Autoriser le VLAN 60 dans la règle 805 pour joindre le second serveur NTP (DC de Milan)], [Virginie], [Ouvert],
@@ -406,4 +410,4 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
   [04/12/2026], [DNSSEC sur italie.lan : configuration à coordonner avec toute l'équipe], [Coralie], [Ouvert],
   [04/12/2026], [RODC : installer `TUR-RODC01` sur le portable de l'école (site « Turin »)], [Filipe], [Ouvert],
   ..vides(4, n: 1),
-))
+))
