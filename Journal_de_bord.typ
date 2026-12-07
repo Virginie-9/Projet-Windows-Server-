@@ -383,6 +383,74 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
 - Reste pour la VoIP : régler la date et l'heure du téléphone (fait le jour même, \#143).
 - À montrer : filtrage des fichiers (\#70), heure du téléphone (\#143), déploiement d'Office (\#71).
 
+== Lundi 07/12/2026 — sprint review 2
+
+#journee(
+  [Mairesse Virginie],
+  [Avec Anne-Gaëlle, fin de la console MMC restreinte : 8 consoles copiées dans
+   `D:\Deploiement\Consoles`, groupe `GDL_Consoles_Delegues_R` (AGDLP), délégation vérifiée sur
+   les 8 OU, `GPO_Consoles_Delegues` (console déposée sur le Bureau de chaque délégué) et
+   `GPO_Ordinateurs_RSAT` (outils RSAT installés au démarrage), tests avec le délégué de Finances ;
+   correction de `GPO_MenuDemarrer` : script de démarrage qui retire Xbox et Solitaire,
+   Game Bar désactivée ; préparation des démonstrations ; validation par le PO à 12:12],
+  [\#36, \#64, \#70, \#71, \#143],
+  [Tout validé (Done)],
+  [Copie dans NETLOGON refusée ; délégués absents du fichier des mots de passe (mot de passe
+   réinitialisé) ; console déposée vide (erreur 0x80070005, corrigé en contexte système) ;
+   tâche planifiée Xbox sans déclencheur ; modèle Game DVR absent du serveur (valeur de
+   registre posée directement)],
+
+  [Dubois Théo],
+  [Sauvegardes de ROM-DC01 terminées : choix de la destination, sauvegarde planifiée de l'état
+   du système avec Windows Server Backup, sauvegarde planifiée des données de `D:\Partage`
+   (VSS en bonus), test de restauration ; validation par le PO],
+  [\#90 (\#96, \#98, \#102, \#106)],
+  [Validé (Done)],
+  [À compléter],
+
+  [Dubie Anne-Gaëlle],
+  [GPO par OU (lecteurs Y: vers le dossier du département, Z: vers Commun) et groupes restreints
+   (`GG_Informatique_Systemes` administrateur local des postes) terminés ; console MMC
+   restreinte et retrait des jeux finalisés avec Virginie ; validation par le PO],
+  [\#58 (\#62, \#66, \#64), \#31 (\#36)],
+  [Validé (Done)],
+  [À compléter],
+
+  [Quenon Coralie],
+  [DNSSEC sur italie.lan : signature de la zone et relevé des paramètres (KSK, ZSK, algorithme,
+   rollover), ancres de confiance et réplication vers Milan, tests côté client
+   (`Resolve-DnsName -Type DNSKEY / RRSIG`, nom inexistant), procédure de retrait ; cahier de bord
+   de SVP-03 ; validation par le PO],
+  [\#108 (\#110 à \#113), \#120],
+  [Sous-tâches validées ; \#108 encore ouverte sur GitHub],
+  [À compléter],
+
+  [Silva Da Costa Filipe],
+  [RODC pour le site de Milan ; sauvegardes de SVP-03 (tâche System State vers le NAS, copie et
+   test de restauration) ; cahier de bord de SVP-03 ; validation par le PO],
+  [\#137, \#134 (\#135, \#136), \#120],
+  [Validé (Done)],
+  [À compléter],
+)
+
+*Décisions du jour*
+- Consoles des délégués dans `D:\Deploiement\Consoles` (pas dans NETLOGON, réservé aux scripts
+  d'ouverture de session) ; lecture par `GDL_Consoles_Delegues_R`, qui contient les 8 groupes
+  de délégués (AGDLP).
+- Console déposée par une préférence de GPO avec ciblage par groupe : chaque délégué reçoit sa
+  console sur n'importe quel poste ; copie faite avec le compte de l'ordinateur.
+- Outils RSAT installés sur tous les PC de l'OU Ordinateurs : on ne sait pas sur quel poste un
+  délégué se connecte, et les outils seuls ne donnent aucun droit.
+- Jeux retirés par un script de démarrage (pour tous les utilisateurs du poste), plutôt que par
+  une tâche planifiée ; « Turn off Microsoft consumer experiences » n'agit que sur les éditions
+  Entreprise et Éducation.
+
+*Retour de la sprint review*
+- Validées le 07/12 : filtrage des fichiers, déploiement d'Office, heure du téléphone IP, console
+  MMC restreinte, GPO par OU et groupes restreints, sauvegardes de Rome, DNSSEC (sous-tâches),
+  RODC et sauvegardes de Milan, cahier de bord de SVP-03, documentation (\#1, \#7).
+- Toutes les user stories du projet sont terminées.
+
 = Points ouverts
 
 #petit(table(
@@ -398,16 +466,18 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
   [03/12/2026], [Ajouter l'IP 172.16.70.53 à l'ACL d'administration des switches], [Théo], [Ouvert],
   [03/12/2026], [Recopier les résultats de `dcdiag` et `nslookup` dans le cahier de bord (\#17)], [Anne-Gaëlle], [Ouvert],
   [03/12/2026], [Corriger E: en D: dans les issues \#11 et \#50], [Théo, Anne-Gaëlle], [Ouvert],
-  [04/12/2026], [GPO par OU (\#62) : remettre les liens de l'OU Direction, créer les GPO `GPO_Lecteurs_<Département>` des 7 autres départements, tester Y: et Z:], [Anne-Gaëlle], [Ouvert],
-  [04/12/2026], [Groupes restreints (\#66) : `GG_Informatique_Systemes` absent des Administrateurs locaux du client (nom du groupe en anglais)], [Anne-Gaëlle], [Ouvert],
-  [04/12/2026], [Console MMC restreinte (\#36) : tester la console RH sur un client avec le compte délégué], [Anne-Gaëlle], [Ouvert],
-  [04/12/2026], [Jeux Xbox encore présents sur les autres postes : tester la tâche immédiate de la GPO (\#64)], [Anne-Gaëlle], [Ouvert],
+  [04/12/2026], [GPO par OU (\#62) : remettre les liens de l'OU Direction, créer les GPO `GPO_Lecteurs_<Département>` des 7 autres départements, tester Y: et Z:], [Anne-Gaëlle], [Résolu (validé le 07/12)],
+  [04/12/2026], [Groupes restreints (\#66) : `GG_Informatique_Systemes` absent des Administrateurs locaux du client (nom du groupe en anglais)], [Anne-Gaëlle], [Résolu (validé le 07/12)],
+  [04/12/2026], [Console MMC restreinte (\#36) : tester la console RH sur un client avec le compte délégué], [Anne-Gaëlle], [Résolu le 07/12 (testé avec le délégué de Finances, consoles déployées par GPO)],
+  [04/12/2026], [Jeux Xbox encore présents sur les autres postes : tester la tâche immédiate de la GPO (\#64)], [Anne-Gaëlle], [Résolu le 07/12 (tâche remplacée par un script de démarrage)],
   [04/12/2026], [Trouver pourquoi ROM-DC01 (VLAN 80) ne télécharge pas les sources d'Office (règle 802, inspection, SD-WAN, Delivery Optimization)], [Virginie], [Ouvert],
-  [04/12/2026], [Sauvegarde des serveurs de Rome (\#90) : destination, état du système, données, test de restauration], [Théo], [Ouvert],
+  [04/12/2026], [Sauvegarde des serveurs de Rome (\#90) : destination, état du système, données, test de restauration], [Théo], [Résolu (validé le 07/12)],
   [04/12/2026], [Autoriser le VLAN 60 dans la règle 805 pour joindre le second serveur NTP (DC de Milan)], [Virginie], [Ouvert],
-  [04/12/2026], [Passer \#71, \#75 et \#77 en In review sur GitHub], [Virginie], [Ouvert],
+  [04/12/2026], [Passer \#71, \#75 et \#77 en In review sur GitHub], [Virginie], [Résolu (validés le 07/12)],
   [04/12/2026], [Avertissement de certificat sur le site web : inspection HTTPS du FortiGate (mode « Protecting SSL Server » non appliqué)], [Filipe], [Ouvert],
-  [04/12/2026], [DNSSEC sur italie.lan : configuration à coordonner avec toute l'équipe], [Coralie], [Ouvert],
-  [04/12/2026], [RODC : installer `TUR-RODC01` sur le portable de l'école (site « Turin »)], [Filipe], [Ouvert],
+  [04/12/2026], [DNSSEC sur italie.lan : configuration à coordonner avec toute l'équipe], [Coralie], [Résolu (sous-tâches validées le 07/12 ; fermer \#108 sur GitHub)],
+  [04/12/2026], [RODC : installer `TUR-RODC01` sur le portable de l'école (site « Turin »)], [Filipe], [Résolu (validé le 07/12)],
+  [07/12/2026], [Lier la GPO du panneau de configuration et de l'invite de commande (\#65) à l'OU Commerciaux, oubliée], [Anne-Gaëlle], [Ouvert],
+  [07/12/2026], [`GPO_MenuDemarrer` : ne garder que le lien sur l'OU Ordinateurs et désactiver sa partie utilisateur (vide)], [Anne-Gaëlle], [Ouvert],
   ..vides(4, n: 1),
 ))

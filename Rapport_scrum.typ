@@ -158,7 +158,7 @@ Répartition des tâches :
 - Problèmes rencontrés :
   - Ping et DNS vers le DC de Rome bloqués au dernier saut côté Site 1 : corrigé par le Site 1.
   - Horloge du Dell réglée en 2018 : promotion impossible (Kerberos), heure réglée puis synchronisée sur Rome.
-
+#pagebreak()
 === 02/12/2026
 *Mairesse Virginie :*
 - Tâches réalisées :
@@ -189,7 +189,7 @@ Répartition des tâches :
   - Délégation par département (\#31) et dossiers partagés (\#48).
 - Problèmes rencontrés :
   - Réinstallation de ROM-DC01 le matin (forêt reconstruite) : `dcdiag` et `nslookup` faits l'après-midi sur la nouvelle forêt
-
+#pagebreak()
 *Quenon Coralie :*
 - Tâches réalisées :
   - Script `Get-RHUsers.ps1` qui liste les utilisateurs de l'OU Ressources Humaines (\#92).
@@ -278,7 +278,7 @@ Fonctionnalités terminées (DoD respectée), présentées au Product Owner le 0
 - US03 : OU et groupes selon l'organigramme (\#18 à \#24).
 - US04 : employés créés par script (\#25 à \#30).
 - Préparation infra : VLAN 80 Serveurs sur les switches et le FortiGate (\#2 à \#5).
-
+#pagebreak()
 Travail du sprint 2 déjà terminé pendant le sprint 1, présenté en avance :
 - US05 : délégation par département (\#31).
 - US06 : PSO Direction (\#42).
@@ -329,7 +329,8 @@ Points à améliorer :
 - Noter les preuves (captures, sorties de commandes) pendant l'intervention, pas après.
 - Vérifier le câblage et la configuration réelle avant de modifier le réseau (ports de SWL3-2, port-security).
 - Garder les issues GitHub à jour (statuts, description du volume de données).
-- [À compléter en équipe.]
+- Préparer complètement le serveur avant la promotion (nom, fuseau horaire, source NTP) : le renommage oublié a obligé à reconstruire la forêt le 02/12.
+- Vérifier ce qu'un script produit avant de s'en servir ailleurs (attribut mail des responsables vide, découvert au moment des alertes de quota).
 
 = Sprint 2
 Durée : 04/12/2026 - 07/12/2026 (sprint review le lundi 07/12).
@@ -360,7 +361,7 @@ User stories sélectionnées :
 Total du sprint (Site 1) : 62 points, hors reports.
 
 Questions posées au Product Owner :
-- [...]
+- Package msi d'Office LTSC 2024 : à créer ou à télécharger depuis le site de Microsoft ?
 
 Répartition des tâches :
 - Mairesse Virginie :
@@ -448,49 +449,79 @@ Répartition des tâches :
 === 07/12/2026
 *Mairesse Virginie :*
 - Tâches réalisées :
+  - Avec Anne-Gaëlle, fin de la console MMC restreinte (\#36) : 8 consoles copiées dans `D:\Deploiement\Consoles`, groupe `GDL_Consoles_Delegues_R` (AGDLP), délégation vérifiée sur les 8 OU, `GPO_Consoles_Delegues` (console déposée sur le Bureau de chaque délégué), `GPO_Ordinateurs_RSAT` (outils RSAT installés au démarrage), tests avec le délégué de Finances.
+  - Correction de `GPO_MenuDemarrer` (\#64) : script de démarrage qui retire Xbox et Solitaire pour tous les utilisateurs, Game Bar désactivée.
+  - Démonstrations au Product Owner : filtrage des fichiers, déploiement d'Office, heure du téléphone IP, validés.
+  - Mise à jour de la documentation.
 - Tâches à faire :
+  - Remettre à 60 min le délai entre deux alertes FSRM.
 - Problèmes rencontrés :
+  - Copie des consoles dans NETLOGON refusée : dossier dédié dans le partage de déploiement.
+  - Délégués absents du fichier des mots de passe initiaux : mot de passe du délégué de test réinitialisé.
+  - Console déposée vide par la GPO (erreur 0x80070005 en contexte utilisateur) : copie faite par le compte de l'ordinateur.
+  - Tâche planifiée Xbox sans déclencheur et commande sans joker : remplacée par un script de démarrage.
+  - Modèle Game DVR absent de Windows Server 2025 : valeur de registre posée directement dans la GPO.
 
 *Dubois Théo :*
 - Tâches réalisées :
+  - Sauvegardes de ROM-DC01 : destination, sauvegarde planifiée de l'état du système (Windows Server Backup), sauvegarde planifiée des données de `D:\Partage` (VSS en bonus), test de restauration (\#90, \#96, \#98, \#102, \#106), validées par le Product Owner.
 - Tâches à faire :
+  - Aucune (toutes les user stories sont terminées).
 - Problèmes rencontrés :
+  - Aucun.
 
 *Dubie Anne-Gaëlle :*
 - Tâches réalisées :
+  - GPO par OU : lecteurs Y: (dossier du département) et Z: (Commun) (\#62).
+  - Groupes restreints : `GG_Informatique_Systemes` administrateur local des postes (\#66).
+  - Console MMC restreinte et retrait des jeux finalisés avec Virginie (\#36, \#64).
+  - Validation par le Product Owner.
 - Tâches à faire :
+  - Lier la GPO du panneau de configuration et de l'invite de commande à l'OU Commerciaux ; nettoyer les liens de `GPO_MenuDemarrer`.
 - Problèmes rencontrés :
+  - Aucun.
 
 *Quenon Coralie :*
 - Tâches réalisées :
+  - DNSSEC sur italie.lan : signature de la zone et relevé des paramètres (KSK, ZSK, algorithme, rollover), ancres de confiance et réplication vers Milan, tests côté client, procédure de retrait (\#110 à \#113), validés par le Product Owner.
+  - Cahier de bord de SVP-03 (\#120).
 - Tâches à faire :
+  - Fermer \#108 sur GitHub (sous-tâches toutes validées).
 - Problèmes rencontrés :
+  - Aucun.
 
 *Silva Da Costa Filipe :*
 - Tâches réalisées :
+  - RODC pour le site de Milan (\#137).
+  - Sauvegardes de SVP-03 : tâche System State vers le NAS, copie et test de restauration (\#134 à \#136).
+  - Cahier de bord de SVP-03 (\#120) ; validation par le Product Owner.
 - Tâches à faire :
+  - Aucune (toutes les user stories sont terminées).
 - Problèmes rencontrés :
+  - Aucun.
 
 == Sprint review
-État au 04/12/2026, à compléter après la sprint review du 07/12.
+Sprint review du lundi 07/12/2026 : validation par le Product Owner vers 12:12.
 
 Fonctionnalités terminées (DoD respectée) :
-- US07 : date et heure du téléphone IP (\#143).
+- US05 : délégation par département, avec la console MMC restreinte déployée par GPO (\#31, \#36).
+- US07 : configuration IP automatique, avec la date et l'heure du téléphone IP (\#32, \#143).
 - US11 : filtrage des types de fichiers (\#70).
-- US12 : environnement de travail des employés par GPO (\#58).
+- US12 : environnement de travail des employés par GPO, avec les lecteurs par OU, les groupes restreints et le retrait des jeux (\#58, \#62, \#64, \#66).
 - US13 : déploiement automatique d'Office (\#71).
 - US14 : GPO de sécurité supplémentaires (\#79).
+- US15 : sauvegardes planifiées (\#90).
 - US17 : scripts PowerShell signés (\#89).
 - US18 : site web de la société en HTTPS (\#97).
+- US19 : DNSSEC sur italie.lan (\#108).
+- Agence 1 : sauvegardes de SVP-03 (\#134), RODC pour le site de Milan (\#137), cahier de bord de SVP-03 (\#120).
 
 User stories validées par le Product Owner :
-- US12 (\#58), US14 (\#79), US17 (\#89), US18 (\#97), validées le 04/12.
-- [Compléter le 07/12 : US07, US11, US13.]
+- Le 04/12 : US12 (\#58), US14 (\#79), US17 (\#89), US18 (\#97).
+- Le 07/12 : US05 (\#36), US07 (\#143), US11 (\#70), US12 (\#62, \#66), US13 (\#71), US15 (\#90), US19 (sous-tâches \#110 à \#113), Agence 1 (\#134, \#137, \#120), documentation (\#1, \#7).
 
 User stories non validées par le Product Owner :
-- US15 : sauvegardes (\#90), pas encore réalisées.
-- US19 : DNSSEC (\#108), étudié mais zone pas encore signée.
-- [Compléter le 07/12.]
+- Aucune. Seule l'issue parent \#108 (DNSSEC) reste ouverte sur GitHub alors que ses 4 sous-tâches sont validées.
 
 GPO et mesures de sécurité présentées au client :
 - Filtrage des fichiers en liste blanche (Office et images seulement), fichiers Office avec macros refusés : pas d'exécutables ni de macros sur le serveur de fichiers.
@@ -504,6 +535,11 @@ GPO et mesures de sécurité présentées au client :
 - Verrouillage de compte après 5 échecs (15 min) dans la Default Domain Policy.
 - RDP des DC limité au VLAN d'administration ; chiffrement SMB obligatoire et SMB1 supprimé sur MIL-DC01 ; iDRAC du serveur de Milan désactivé sur le réseau.
 - Certificats publics des membres distribués par GPO dans les Éditeurs approuvés.
+- Console MMC des délégués limitée à leur OU, en mode utilisateur ; elle ne donne aucun droit : la sécurité vient de la délégation sur l'OU (moindre privilège).
+- Groupes restreints : seuls les administrateurs systèmes sont administrateurs locaux des postes.
+- Jeux et Xbox Game Bar retirés des postes pour tous les utilisateurs.
+- Zone DNS signée (DNSSEC) : les clients peuvent vérifier que les réponses viennent bien de nos DC.
+- RODC pour le site distant : aucun mot de passe stocké sauf ceux des utilisateurs autorisés.
 
 == Vélocité du sprint (User Stories terminées)
 - US07 : 5 points.
@@ -511,14 +547,27 @@ GPO et mesures de sécurité présentées au client :
 - US12 : 8 points.
 - US13 : 3 points.
 - US14 : 3 points.
+- US15 : 3 points.
 - US17 : 5 points.
 - US18 : 8 points.
+- US19 : 5 points.
 
-Vélocité totale du sprint : [34] points sur 62 planifiés au 04/12 (dont 24 déjà validés : US12, US14, US17, US18), à confirmer après la sprint review du 07/12.
+Vélocité totale du sprint : 42 points sur les 42 qui restaient à faire (62 planifiés, dont 20 déjà validés en avance au sprint 1 : US05, US06, US08, US09, US10, US16). Sur l'ensemble du projet : 86 points sur 86.
 
 == Sprint retrospective
 Points positifs :
-- [...]
+- Toutes les user stories du projet sont terminées et validées le 07/12, au Site 1 comme à l'Agence 1.
+- Une méthode commune et réutilisable : script de démarrage qui vérifie avant d'agir et écrit un log sur le poste (Office, RSAT, jeux), GPO créées par script puis vérifiées en GUI, comme le professeur les contrôle.
+- Diagnostiquer avant de corriger : les logs (installeur d'Office, journal « Group Policy Files », `Get-Acl`) ont donné la cause exacte de chaque problème au lieu de tâtonner.
+- Revue croisée du travail : en vérifiant la console MMC et le retrait des jeux d'une collègue, on a trouvé et corrigé des défauts avant la démonstration.
+- Sécurité cohérente sur tout le projet : AGDLP respecté (y compris pour les consoles), moindre privilège (ordinateurs en lecture seule sur les sources), scripts signés.
+- Entraide entre les sites : basculement DHCP, sauvegardes croisées, autorité de certification commune, document de sécurisation RDP du Site 1 repris à Milan.
+- Documentation tenue au jour le jour à partir de l'historique GitHub et des journaux de chaque site.
 
 Points à améliorer :
-- [...]
+- Tester chaque GPO sur un vrai client avant de la déclarer terminée : une tâche planifiée sans déclencheur, une commande sans joker et un lien oublié sur l'OU Commerciaux ont été découverts tard.
+- Lier une GPO seulement aux OU qu'elle concerne : une GPO ordinateur liée à des OU d'utilisateurs n'a aucun effet et embrouille la lecture.
+- Ranger tout ce qu'on produit à un endroit connu de l'équipe (consoles retrouvées dans un profil personnel) et garder le fichier des mots de passe initiaux à jour (délégués absents).
+- Préparer les clients de test avec les prérequis (disque assez grand, outils RSAT, accès Internet) : un disque de 14 Go a fait échouer le premier test d'Office.
+- Documenter les règles FortiGate dont les serveurs ont besoin : HTTP manquant dans la règle 7, téléchargement d'Office depuis le VLAN 80 toujours inexpliqué.
+- Mettre à jour les statuts GitHub au fil de l'eau (\#36 repassé en Todo, \#108 resté ouvert).
