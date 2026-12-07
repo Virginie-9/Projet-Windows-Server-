@@ -124,7 +124,7 @@ Répartition des tâches :
   - Installer AD DS et promouvoir le serveur.
   - Terminer la justification des RAID (\#141).
 - Problèmes rencontrés :
-  - [À compléter]
+  - Oublié de changer le nom de la machine avant l'installation de l'AD. Solution trouvée (mis un nom secondaire et mis ce nom secondaire en nom principal)
 
 *Dubie Anne-Gaëlle :*
 - Tâches réalisées :
@@ -178,7 +178,7 @@ Répartition des tâches :
 - Tâches à faire :
   - Scripts de retrait du port-security et sauvegardes du serveur.
 - Problèmes rencontrés :
-  - [À compléter]
+  - Aucun
 
 *Dubie Anne-Gaëlle :*
 - Tâches réalisées :
@@ -236,7 +236,7 @@ Répartition des tâches :
 - Tâches à faire :
   - Terminer les sauvegardes (destination, état du système, données de `D:\Partage`, test de restauration) et les documenter dans le cahier de bord.
 - Problèmes rencontrés :
-  - [À compléter]
+  - Aucun
 
 *Dubie Anne-Gaëlle :*
 - Tâches réalisées :
@@ -406,7 +406,7 @@ Répartition des tâches :
 - Tâches à faire :
   - Sauvegardes : destination, état du système, données, test de restauration (\#96, \#98, \#102, \#106).
 - Problèmes rencontrés :
-  - [À compléter]
+  - Aucun 
 
 *Dubie Anne-Gaëlle :*
 - Tâches réalisées :
