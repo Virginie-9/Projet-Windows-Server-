@@ -444,7 +444,7 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
 - Jeux retirés par un script de démarrage (pour tous les utilisateurs du poste), plutôt que par
   une tâche planifiée ; « Turn off Microsoft consumer experiences » n'agit que sur les éditions
   Entreprise et Éducation.
-
+#pagebreak()
 *Retour de la sprint review*
 - Validées le 07/12 : filtrage des fichiers, déploiement d'Office, heure du téléphone IP, console
   MMC restreinte, GPO par OU et groupes restreints, sauvegardes de Rome, DNSSEC (sous-tâches),
