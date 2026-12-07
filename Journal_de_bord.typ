@@ -102,7 +102,7 @@ rapport Scrum, qui suit les sprints.
    Windows Server 2025 en anglais ; justification des niveaux de RAID ; cahier de bord du serveur],
   [\#3, \#5, \#11, \#12, \#141, \#7],
   [\#3, \#5, \#11, \#12 faits ; \#141 et \#7 en cours],
-  [À compléter],
+  [/],
 
   [Dubie Anne-Gaëlle],
   [Avec Théo : préparation du serveur HP, raccordement à l'infrastructure et installation de
@@ -177,7 +177,7 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
    avec Anne-Gaëlle : niveau fonctionnel 2016 ; justification des RAID terminée],
   [\#13, \#15, \#16, \#14, \#141],
   [Faits],
-  [À compléter],
+  [/],
 
   [Dubie Anne-Gaëlle],
   [Avec Théo : niveau fonctionnel 2016 ; tests du contrôleur de domaine (`dcdiag`, `nslookup`) ;
@@ -238,7 +238,7 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
    restauration)],
   [\#90 (\#96, \#98, \#102, \#106)],
   [Non terminées : \#90 remis en Backlog et repris par Théo le 04/12],
-  [À compléter],
+  [/],
 
   [Dubie Anne-Gaëlle],
   [Délégation par département et test avec un compte délégué ; dossiers partagés (partage
@@ -320,7 +320,7 @@ réplication AD par le WAN2 ; RODC prévu plus tard sur un PC de l'école.
    sauvegarde des serveurs (12:02)],
   [\#79 (\#81, \#83, \#87, \#88), \#141, \#90],
   [\#79 et \#141 validés ; \#90 à faire (Backlog)],
-  [À compléter],
+  [/],
 
   [Dubie Anne-Gaëlle],
   [Validation par le PO de l'environnement des employés (GPO menu Démarrer, fond d'écran,
